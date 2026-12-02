@@ -1,0 +1,3258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESTUDIO DE MERCADO — v1.0</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --table-zoom: 1;
+            --bg-app: #F1F5F9;
+            --bg-surface: #FFFFFF;
+            --bg-subtle: #F8FAFC;
+            --bg-muted: #F1F5F9;
+            --border-color: #E2E8F0;
+            --border-strong: #CBD5E1;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-muted: #64748B;
+            --primary: #1D4ED8;
+            --primary-hover: #1E40AF;
+            --primary-soft: #EFF6FF;
+            --primary-border: #BFDBFE;
+            --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-sm: 0 2px 6px -1px rgba(15, 23, 42, 0.06), 0 1px 3px -1px rgba(15, 23, 42, 0.04);
+            --shadow-lg: 0 12px 28px -6px rgba(15, 23, 42, 0.14), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            font-size: 13px;
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tabular {
+            font-variant-numeric: tabular-nums;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+
+        /* 1. Cinta Superior Clásica (Archivo / Herramientas) */
+        .menubar {
+            background: #FFFFFF;
+            border-bottom: 1px solid var(--border-color);
+            height: 34px;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            z-index: 50;
+            user-select: none;
+        }
+
+        .menubar-left {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .menu-item {
+            position: relative;
+        }
+
+        .menu-trigger {
+            background: transparent;
+            border: none;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            padding: 4px 10px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.12s, color 0.12s;
+        }
+
+        .menu-trigger:hover,
+        .menu-trigger.active {
+            background: var(--bg-muted);
+            color: var(--text-primary);
+        }
+
+        .menu-dropdown {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            min-width: 265px;
+            background: #FFFFFF;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            padding: 6px;
+            z-index: 60;
+        }
+
+        .menu-dropdown.open {
+            display: block;
+        }
+
+        .menu-action {
+            width: 100%;
+            background: transparent;
+            border: none;
+            font-family: inherit;
+            font-size: 12.5px;
+            color: var(--text-primary);
+            padding: 8px 10px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+            transition: background 0.1s;
+        }
+
+        .menu-action:hover {
+            background: var(--bg-subtle);
+            color: var(--primary);
+        }
+
+        .menu-action-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .shortcut {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .menu-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 5px 0;
+        }
+
+        .tools-panel {
+            padding: 12px;
+            width: 315px;
+        }
+
+        .tools-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .menubar-right {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Control de Zoom */
+        .zoom-control {
+            display: inline-flex;
+            align-items: center;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 1px 3px;
+            gap: 2px;
+        }
+
+        .zoom-btn {
+            background: transparent;
+            border: none;
+            width: 22px;
+            height: 20px;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.1s, color 0.1s;
+        }
+
+        .zoom-btn:hover {
+            background: #E2E8F0;
+            color: var(--text-primary);
+        }
+
+        .zoom-label-btn {
+            background: transparent;
+            border: none;
+            padding: 0 6px;
+            height: 20px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+            border-radius: 4px;
+            min-width: 44px;
+            text-align: center;
+        }
+
+        .zoom-label-btn:hover {
+            background: #E2E8F0;
+        }
+
+        /* 2. Barra Principal con 2 Botones Visibles */
+        .app-header {
+            background: #FFFFFF;
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 24px 0 24px;
+        }
+
+        .header-top {
+            max-width: 1640px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding-bottom: 14px;
+        }
+
+        .brand-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--primary-soft);
+            border: 1px solid var(--primary-border);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .study-pill {
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            background: var(--bg-muted);
+            border: 1px solid var(--border-color);
+            padding: 2px 10px;
+            border-radius: 99px;
+        }
+
+        .primary-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-main-primary {
+            background: var(--primary);
+            color: #FFFFFF;
+            border: 1px solid var(--primary);
+            border-radius: var(--radius-md);
+            padding: 9px 16px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-xs);
+            transition: background 0.15s;
+        }
+
+        .btn-main-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-main-secondary {
+            background: #FFFFFF;
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-md);
+            padding: 9px 16px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-xs);
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .btn-main-secondary:hover {
+            background: var(--bg-subtle);
+            border-color: #94A3B8;
+        }
+
+        /* 3. Navegación 2 Pestañas */
+        .tabs-bar {
+            max-width: 1640px;
+            margin: 0 auto;
+            display: flex;
+            gap: 24px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 10px 4px;
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.15s, border-color 0.15s;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Contenedor Principal */
+        .main-workspace {
+            max-width: 1640px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px 24px;
+            flex: 1;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Tarjetas Base */
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            max-width: 100%;
+        }
+
+        /* Barra de Filtros Unificada (Pestaña 1) */
+        .filters-toolbar {
+            padding: 10px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            position: relative;
+            overflow: visible;
+        }
+
+        .unified-filter-btn {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-md);
+            padding: 7px 14px;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.12s;
+        }
+
+        .unified-filter-btn:hover {
+            background: #F1F5F9;
+            border-color: #94A3B8;
+        }
+
+        .unified-filter-btn.has-active {
+            background: var(--primary-soft);
+            border-color: var(--primary-border);
+            color: var(--primary);
+        }
+
+        .filter-count-pill {
+            background: var(--primary);
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 99px;
+        }
+
+        .active-filters-summary {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .mini-active-tag {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid var(--primary-border);
+            border-radius: 99px;
+            padding: 2px 9px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Panel Unificado de Filtros */
+        .unified-filter-panel {
+            position: fixed;
+            z-index: 9999;
+            width: 560px;
+            max-width: calc(100vw - 24px);
+            background: #FFFFFF;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ufp-header {
+            padding: 12px 16px;
+            background: var(--bg-subtle);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .ufp-body {
+            display: grid;
+            grid-template-columns: 205px 1fr;
+            min-height: 290px;
+            max-height: 360px;
+        }
+
+        @media (max-width: 560px) {
+            .ufp-body {
+                grid-template-columns: 1fr;
+                max-height: 440px;
+            }
+        }
+
+        .ufp-dim-list {
+            background: #F8FAFC;
+            border-right: 1px solid var(--border-color);
+            padding: 6px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .ufp-dim-item {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+            transition: background 0.1s;
+        }
+
+        .ufp-dim-item:hover {
+            background: #EEF2F6;
+            color: var(--text-primary);
+        }
+
+        .ufp-dim-item.active {
+            background: #FFFFFF;
+            color: var(--primary);
+            font-weight: 700;
+            box-shadow: var(--shadow-xs);
+            border: 1px solid var(--border-color);
+        }
+
+        .ufp-dim-badge {
+            font-size: 10.5px;
+            font-weight: 600;
+            padding: 1px 6px;
+            border-radius: 99px;
+            background: #E2E8F0;
+            color: #475569;
+        }
+
+        .ufp-dim-badge.filtered {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid var(--primary-border);
+        }
+
+        .ufp-editor {
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow: hidden;
+        }
+
+        .ufp-editor-options {
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 4px;
+        }
+
+        .ufp-footer {
+            padding: 10px 16px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .btn-reset-filters {
+            background: transparent;
+            border: none;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: var(--radius-sm);
+        }
+
+        .btn-reset-filters:hover {
+            color: #BE123C;
+            background: #FFF1F2;
+        }
+
+        /* Tablas Dinámicas Claras y Limpias */
+        .pivot-card-header {
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .pivot-hint {
+            font-size: 13px;
+            color: #0F172A;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pivot-table-scroll {
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            position: relative;
+        }
+
+        .table-zoom-stage {
+            width: 100%;
+            zoom: var(--table-zoom, 1);
+            transform-origin: top left;
+        }
+
+        table.pivot-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            table-layout: fixed;
+        }
+
+        table.pivot-table th,
+        table.pivot-table td {
+            border-bottom: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            padding: 4px 5px;
+            line-height: 1.25;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .th-corner {
+            background: #F1F5F9;
+            color: #0F172A;
+            text-align: left;
+            font-weight: 700;
+            vertical-align: bottom;
+            border-bottom: 2px solid #CBD5E1;
+        }
+
+        .th-vista-ext {
+            background: #EFF6FF;
+            color: #1E40AF;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            font-size: 10.5px;
+        }
+
+        .th-vista-int {
+            background: #F8FAFC;
+            color: #334155;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            font-size: 10.5px;
+        }
+
+        .th-vista-sub {
+            background: #E2E8F0;
+            color: #1E293B;
+            font-weight: 700;
+            text-align: center;
+            vertical-align: middle;
+            font-size: 10.5px;
+            white-space: normal;
+            border-bottom: 2px solid #CBD5E1;
+        }
+
+        .th-total-gen {
+            background: #EFF6FF;
+            color: #1D4ED8;
+            font-weight: 800;
+            text-align: center;
+            vertical-align: middle;
+            font-size: 11px;
+            white-space: normal;
+            border-bottom: 2px solid #CBD5E1;
+        }
+
+        .th-unids {
+            background: #F8FAFC;
+            color: #1D4ED8;
+            font-weight: 700;
+            text-align: center;
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        .th-proj {
+            background: #FFFFFF;
+            color: #0F172A;
+            font-weight: 700;
+            text-align: center;
+            font-size: 10.5px;
+            white-space: normal;
+            word-break: break-word;
+            padding: 4px 3px !important;
+        }
+
+        .th-inmob {
+            background: #F8FAFC;
+            color: #475569;
+            font-weight: 600;
+            text-align: center;
+            font-size: 9px;
+            white-space: normal;
+            word-break: break-word;
+            line-height: 1.15;
+            padding: 3px 3px !important;
+            border-bottom: 2px solid #CBD5E1;
+        }
+
+        tr.row-fase td {
+            background: #F8FAFC;
+            font-weight: 700;
+            color: #0F172A;
+            border-top: 1px solid #CBD5E1;
+            border-bottom: 1px solid #CBD5E1;
+        }
+
+        tr.row-fase td:first-child {
+            background: #F1F5F9;
+            color: #0F172A;
+            white-space: nowrap;
+        }
+
+        tr.row-rango td:first-child {
+            background: #FFFFFF;
+            color: #334155;
+            padding-left: 16px;
+            white-space: nowrap;
+        }
+
+        tr.row-rango:hover td {
+            filter: brightness(0.98);
+        }
+
+        td.cell-val {
+            text-align: right;
+            cursor: pointer;
+            transition: filter 0.1s;
+            white-space: nowrap;
+        }
+
+        td.cell-val:hover {
+            outline: 1.5px solid #1D4ED8;
+            outline-offset: -1.5px;
+        }
+
+        td.cell-sub {
+            background: #F8FAFC;
+            font-weight: 600;
+            color: #1E293B;
+            text-align: right;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        td.cell-sub:hover {
+            background: #EFF6FF;
+            color: #1D4ED8;
+        }
+
+        td.cell-tot {
+            background: #F1F5F9;
+            font-weight: 700;
+            color: #0F172A;
+            text-align: right;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        td.cell-tot:hover {
+            background: #DBEAFE;
+            color: #1D4ED8;
+        }
+
+        td.cell-empty {
+            text-align: center;
+            color: #CBD5E1;
+            background: #FFFFFF;
+        }
+
+        tfoot td {
+            background: #F1F5F9 !important;
+            color: #0F172A !important;
+            font-weight: 800;
+            text-align: right;
+            border-top: 2px solid #94A3B8;
+            border-bottom: 1px solid #CBD5E1;
+            padding: 5px 5px !important;
+            white-space: nowrap;
+        }
+
+        tfoot td:first-child {
+            text-align: left;
+            background: #E2E8F0 !important;
+        }
+
+        /* Estilos limpios específicos para Cuadro de KPIs */
+        table.kpis-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5px;
+            table-layout: auto;
+        }
+
+        table.kpis-table th,
+        table.kpis-table td {
+            border-bottom: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            padding: 6px 10px;
+            line-height: 1.3;
+            white-space: nowrap;
+        }
+
+        table.kpis-table th.th-corner {
+            min-width: 215px;
+            text-align: left;
+            background: #F1F5F9;
+        }
+
+        table.kpis-table th.th-proj {
+            min-width: 115px;
+            white-space: normal;
+            word-break: normal;
+            overflow-wrap: break-word;
+            padding: 6px 8px !important;
+        }
+
+        table.kpis-table th.th-inmob {
+            min-width: 115px;
+            white-space: normal;
+            word-break: normal;
+            overflow-wrap: break-word;
+            padding: 5px 8px !important;
+        }
+
+        .section-spacer {
+            margin-top: 20px;
+        }
+
+        .panel-section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .panel-section-sub {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        .link-btn {
+            background: transparent;
+            border: none;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .link-btn:hover {
+            text-decoration: underline;
+        }
+
+        table.comp-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        table.comp-table th {
+            background: #F8FAFC;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 9px 10px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+        }
+
+        table.comp-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        table.comp-table tr:hover td {
+            background: #F8FAFC;
+        }
+
+        .popover-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .popover-search {
+            width: 100%;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 5px 8px;
+            font-size: 12px;
+        }
+
+        .popover-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 6px;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+
+        .popover-option:hover {
+            background: var(--bg-subtle);
+        }
+
+        .popover-option input {
+            accent-color: var(--primary);
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+        }
+
+        /* Modal Drill-down */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            z-index: 120;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-dialog {
+            background: #FFFFFF;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 1120px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-head {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .modal-body {
+            overflow: auto;
+            flex: 1;
+        }
+
+        /* Toast de Notificación Sutil */
+        .toast-banner {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #0F172A;
+            color: #FFFFFF;
+            padding: 10px 16px;
+            border-radius: var(--radius-md);
+            font-size: 12.5px;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            z-index: 150;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===================================================================== -->
+    <!-- 1. CINTA SUPERIOR CLÁSICA (ARCHIVO / HERRAMIENTAS)                    -->
+    <!-- ===================================================================== -->
+    <div class="menubar" id="topMenuBar">
+        <div class="menubar-left">
+            <!-- Menú Archivo -->
+            <div class="menu-item">
+                <button class="menu-trigger" onclick="toggleMenu('menuArchivo', this)">
+                    <span>Archivo</span>
+                    <span style="font-size:9px; opacity:0.7;">▾</span>
+                </button>
+                <div class="menu-dropdown" id="menuArchivo">
+                    <button class="menu-action" onclick="newStudy(); closeMenus();">
+                        <span class="menu-action-left">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                            <span>Nuevo estudio</span>
+                        </span>
+                        <span class="shortcut">Ctrl+N</span>
+                    </button>
+                    <button class="menu-action" onclick="document.getElementById('fileOpenEmp').click(); closeMenus();">
+                        <span class="menu-action-left">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                            <span>Abrir estudio .emp</span>
+                        </span>
+                        <span class="shortcut">Ctrl+O</span>
+                    </button>
+                    <button class="menu-action" onclick="saveStudyEmp(); closeMenus();">
+                        <span class="menu-action-left">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                            <span>Guardar estudio .emp</span>
+                        </span>
+                        <span class="shortcut">Ctrl+S</span>
+                    </button>
+                    <div class="menu-divider"></div>
+                    <button class="menu-action" onclick="exportCurrentTabCsv(); closeMenus();">
+                        <span class="menu-action-left">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h18M3 15h18"/></svg>
+                            <span>Exportar tabla actual a CSV</span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Menú Herramientas -->
+            <div class="menu-item">
+                <button class="menu-trigger" onclick="toggleMenu('menuHerramientas', this)">
+                    <span>Herramientas</span>
+                    <span style="font-size:9px; opacity:0.7;">▾</span>
+                </button>
+                <div class="menu-dropdown tools-panel" id="menuHerramientas" onclick="event.stopPropagation()">
+                    <div class="tools-title">Visualización de Tablas</div>
+                    <label style="display:flex; align-items:center; gap:8px; font-size:12px; color:#334155; cursor:pointer;">
+                        <input type="checkbox" id="cfgHeatmapColors" checked style="accent-color:#1D4ED8;" onchange="renderPivotTable(); renderKpisTable();">
+                        <span>Activar Escala de Colores</span>
+                    </label>
+                    <div class="menu-divider" style="margin:10px 0;"></div>
+                    <div class="tools-title">Actualizaciones (v<span id="toolsVersionLabel">1.0</span>)</div>
+                    <button class="menu-action" style="padding:7px 8px; font-weight:600; color:#1D4ED8;" onclick="quickOneClickUpdate(); closeMenus();">
+                        <span class="menu-action-left">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                            <span>Actualizar ahora</span>
+                        </span>
+                    </button>
+                    <button class="menu-action" style="padding:7px 8px;" onclick="openOnlineUpdateModal(); closeMenus();">
+                        <span class="menu-action-left">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                            <span>Configurar enlace fijo</span>
+                        </span>
+                    </button>
+                    <button class="menu-action" style="padding:7px 8px;" onclick="document.getElementById('fileUpdatePkg').click(); closeMenus();">
+                        <span class="menu-action-left">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            <span>Cargar actualización local (.html)</span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="menubar-right">
+            <span class="study-pill tabular" style="background:#EFF6FF; color:#1D4ED8; border-color:#BFDBFE; font-weight:700;">v1.0</span>
+            <div class="zoom-control" title="Zoom de tablas (Ctrl + / Ctrl - / Ctrl 0)">
+                <button class="zoom-btn" onclick="changeZoom(-10)" title="Alejar tablas (-10%)">−</button>
+                <button class="zoom-label-btn tabular" id="zoomLevelLabel" onclick="resetZoom()" title="Restablecer al 100%">100%</button>
+                <button class="zoom-btn" onclick="changeZoom(10)" title="Acercar tablas (+10%)">+</button>
+            </div>
+        </div>
+
+        <input type="file" id="fileOpenEmp" accept=".emp,.json" class="hidden" onchange="handleOpenEmp(event)">
+        <input type="file" id="filePreciosXlsx" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleUploadPrecios(event)">
+        <input type="file" id="fileKpisXlsx" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleUploadKpis(event)">
+        <input type="file" id="fileUpdatePkg" accept=".html,.htm" class="hidden" onchange="handleLocalUpdateFile(event)">
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. BARRA PRINCIPAL CON SOLO DOS BOTONES VISIBLES                      -->
+    <!-- ===================================================================== -->
+    <header class="app-header">
+        <div class="header-top">
+            <div class="brand-area">
+                <div class="brand-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/></svg>
+                </div>
+                <div class="brand-title-row">
+                    <h1 class="brand-title">ESTUDIO DE MERCADO</h1>
+                    <span class="study-pill tabular" id="headerStatsPill">0 registros • 0 proyectos</span>
+                </div>
+            </div>
+
+            <div class="primary-actions">
+                <button class="btn-main-primary" onclick="document.getElementById('filePreciosXlsx').click()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>1. Cargar Precios</span>
+                </button>
+
+                <button class="btn-main-secondary" onclick="document.getElementById('fileKpisXlsx').click()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.3"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    <span>2. Cargar KPIs</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navegación 2 Pestañas -->
+        <nav class="tabs-bar">
+            <button id="tabBtnPivot" class="tab-btn active" onclick="switchTab('pivot')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                <span>Tabla Dinámica Completa</span>
+            </button>
+            <button id="tabBtnKpis" class="tab-btn" onclick="switchTab('kpis')">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span>KPIs</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 1: TABLA DINÁMICA COMPLETA                                    -->
+    <!-- ===================================================================== -->
+    <main class="main-workspace" id="tabViewPivot">
+        <div class="card filters-toolbar">
+            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
+                <button type="button" id="btnUnifiedPivotFilters" class="unified-filter-btn" data-pop-btn="1" onclick="openUnifiedFilterPanel(event)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                    <span>Filtros de Estudio</span>
+                    <span id="pivotActiveFilterBadge" class="filter-count-pill hidden">0</span>
+                </button>
+                <div id="pivotActiveTagsSummary" class="active-filters-summary">
+                    <span>Mostrando todos los registros (sin filtros restrictivos)</span>
+                </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <button type="button" id="btnResetPivotInline" class="btn-reset-filters hidden" onclick="resetPivotFilters()">Restablecer filtros</button>
+                <span id="pivotVisibleCount" class="study-pill tabular">0 unidades en muestra</span>
+            </div>
+        </div>
+
+        <!-- Tabla 1: PxM2 S/ -->
+        <div class="card">
+            <div class="pivot-card-header">
+                <div class="pivot-hint">
+                    <strong>Precio por m² (S/ / m²)</strong> — Fase Real × Rango Dptos × Vista × Proyecto
+                </div>
+            </div>
+            <div class="pivot-table-scroll">
+                <div class="table-zoom-stage">
+                    <table class="pivot-table tabular" id="pivotTable">
+                        <thead id="pivotHead"></thead>
+                        <tbody id="pivotBody"></tbody>
+                        <tfoot id="pivotFoot"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla 2: Velxfase -->
+        <div class="card section-spacer">
+            <div class="pivot-card-header">
+                <div class="pivot-hint">
+                    <strong>Velocidad de Venta por Fase (Velxfase — unid./mes)</strong>
+                </div>
+            </div>
+            <div class="pivot-table-scroll">
+                <div class="table-zoom-stage">
+                    <table class="pivot-table tabular" id="velPivotTable">
+                        <thead id="velPivotHead"></thead>
+                        <tbody id="velPivotBody"></tbody>
+                        <tfoot id="velPivotFoot"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla 3: VelxfaseRango -->
+        <div class="card section-spacer">
+            <div class="pivot-card-header">
+                <div class="pivot-hint">
+                    <strong>Velocidad de Venta por Fase y Rango (VelxfaseRango — unid./mes)</strong>
+                </div>
+            </div>
+            <div class="pivot-table-scroll">
+                <div class="table-zoom-stage">
+                    <table class="pivot-table tabular" id="velRangePivotTable">
+                        <thead id="velRangePivotHead"></thead>
+                        <tbody id="velRangePivotBody"></tbody>
+                        <tfoot id="velRangePivotFoot"></tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- PESTAÑA 2: CUADRO GENERAL DE KPIS POR PROYECTO                        -->
+    <!-- ===================================================================== -->
+    <section class="main-workspace hidden" id="tabViewKpis">
+        <div class="card">
+            <div class="pivot-card-header">
+                <div class="pivot-hint">
+                    <strong>Cuadro General de KPIs por Proyecto</strong>
+                </div>
+                <span id="kpisProjectsCount" class="study-pill tabular">0 proyectos</span>
+            </div>
+            <div class="pivot-table-scroll">
+                <div class="table-zoom-stage">
+                    <table class="kpis-table tabular" id="kpisTable">
+                        <thead id="kpisHead"></thead>
+                        <tbody id="kpisBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANEL UNIFICADO DE FILTROS                                            -->
+    <!-- ===================================================================== -->
+    <div id="multiPopover" class="unified-filter-panel hidden" onclick="event.stopPropagation()">
+        <div class="ufp-header">
+            <strong style="font-size:12.5px; color:#0F172A;">Filtrar Estudio por Dimensión</strong>
+            <button type="button" class="btn-reset-filters" style="font-size:14px; padding:2px 6px;" onclick="closePopover()">✕</button>
+        </div>
+        <div class="ufp-body">
+            <div id="ufpDimensionList" class="ufp-dim-list"></div>
+            <div class="ufp-editor">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                    <strong id="ufpCurrentDimTitle" style="font-size:12px; color:#1D4ED8;">Opciones</strong>
+                    <div class="popover-actions" style="margin:0; gap:8px;">
+                        <button type="button" class="link-btn" onclick="popoverToggleAll(true)">Todos</button>
+                        <button type="button" class="link-btn" onclick="popoverToggleAll(false)">Ninguno</button>
+                    </div>
+                </div>
+                <input type="text" id="popoverSearch" class="popover-search" placeholder="Buscar valor..." oninput="renderPopoverOptions()">
+                <div id="popoverOptions" class="ufp-editor-options"></div>
+            </div>
+        </div>
+        <div class="ufp-footer">
+            <button type="button" class="btn-reset-filters" onclick="resetUnifiedPanelFilters()">Restablecer todos</button>
+            <button type="button" class="btn-main-primary" style="padding:6px 14px; font-size:12px;" onclick="closePopover()">Listo</button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DETALLE DE UNIDADES (DRILL-DOWN)                                -->
+    <!-- ===================================================================== -->
+    <div id="drilldownModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeDrilldown()">
+        <div class="modal-dialog">
+            <div class="modal-head">
+                <div>
+                    <h3 id="drillTitle" class="panel-section-title">Detalle de unidades</h3>
+                    <p id="drillSubtitle" class="panel-section-sub">0 unidades</p>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button type="button" class="btn-main-secondary" style="padding:6px 12px; font-size:12px;" onclick="exportDrilldownCsv()">Exportar CSV</button>
+                    <button type="button" class="btn-reset-filters" style="font-size:15px;" onclick="closeDrilldown()">✕</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <table class="comp-table tabular">
+                    <thead>
+                        <tr>
+                            <th>Proyecto</th>
+                            <th>Inmobiliaria</th>
+                            <th>Fecha Venta</th>
+                            <th>Fase Real</th>
+                            <th>Rango</th>
+                            <th style="text-align:right;">Área</th>
+                            <th style="text-align:center;">Piso</th>
+                            <th style="text-align:center;">Dorm.</th>
+                            <th>Vista</th>
+                            <th>Tipo</th>
+                            <th style="text-align:right;">Precio Cierre</th>
+                            <th style="text-align:right;">PxM2 S/</th>
+                            <th style="text-align:right;">Velxfase</th>
+                        </tr>
+                    </thead>
+                    <tbody id="drillBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL CONFIGURACIÓN DE ENLACE DE ACTUALIZACIONES                      -->
+    <!-- ===================================================================== -->
+    <div id="updateModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeOnlineUpdateModal()">
+        <div class="modal-dialog" style="max-width:480px;">
+            <div class="modal-head">
+                <div>
+                    <h3 class="panel-section-title">Enlace Fijo de Actualizaciones</h3>
+                    <p class="panel-section-sub">URL directa desde donde se descargan nuevas versiones</p>
+                </div>
+                <button type="button" class="btn-reset-filters" style="font-size:15px;" onclick="closeOnlineUpdateModal()">✕</button>
+            </div>
+            <div style="padding:18px 20px; display:flex; flex-direction:column; gap:12px;">
+                <div>
+                    <label style="display:block; font-size:12px; font-weight:600; color:#0F172A; margin-bottom:6px;">URL del archivo index.html actualizado</label>
+                    <input type="text" id="updateServerUrl" class="popover-search" style="padding:9px 11px; font-size:12.5px;" placeholder="https://raw.githubusercontent.com/...">
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:8px;">
+                    <button type="button" class="btn-main-secondary" style="padding:7px 14px;" onclick="closeOnlineUpdateModal()">Cancelar</button>
+                    <button type="button" class="btn-main-primary" style="padding:7px 16px;" onclick="checkAndApplyOnlineUpdate()">Guardar y comprobar ahora</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LÓGICA DE NEGOCIO, PARSERS EXCEL Y CÁLCULOS                           -->
+    <!-- ===================================================================== -->
+    <script>
+        const APP_VERSION = "1.0";
+        // Enlace fijo único para actualizaciones en todas las computadoras:
+        const DEFAULT_UPDATE_URL = "https://raw.githubusercontent.com/chilisabe900/multiurbe.apps/main/index.html";
+
+        // 7 Proyectos reales de KPIs precargados
+        const SEED_KPIS = [
+            {
+                proyecto: "Amaranta",
+                inmobiliaria: "ABRIL GRUPO INMOBILIARIO",
+                faseActual: "3. Entrega Inmediata",
+                fechaInicio: "marzo de 2022",
+                fechaEntrega: "diciembre de 2025",
+                banco: "Banco BCP",
+                cantUnidTotal: 320,
+                vendidos: 316,
+                avanceVenta: 0.9875,
+                velocidadVenta: 6.87,
+                absorcionFix: 0.24,
+                promPrecioLista: 392500,
+                pxm2Soles: 6680,
+                pxm2Dolares: 1781,
+                pisos: 20,
+                dormMin: 1,
+                dormMax: 3,
+                banosMin: 1,
+                banosMax: 3,
+                ascensores: 3,
+                rango0_45: 96,
+                rango46_59: 102,
+                rango60_79: 80,
+                rango80_95: 32,
+                rango96Mas: 10
+            },
+            {
+                proyecto: "BOLIVAR 1209",
+                inmobiliaria: "TER INMOBILIARIA",
+                faseActual: "2. En Construcción",
+                fechaInicio: "enero de 2023",
+                fechaEntrega: "setiembre de 2026",
+                banco: "Banco BBVA",
+                cantUnidTotal: 100,
+                vendidos: 89,
+                avanceVenta: 0.8900,
+                velocidadVenta: 3.18,
+                absorcionFix: 0.18,
+                promPrecioLista: 348900,
+                pxm2Soles: 6250,
+                pxm2Dolares: 1667,
+                pisos: 16,
+                dormMin: 1,
+                dormMax: 2,
+                banosMin: 1,
+                banosMax: 2,
+                ascensores: 2,
+                rango0_45: 28,
+                rango46_59: 42,
+                rango60_79: 30,
+                rango80_95: 0,
+                rango96Mas: 0
+            },
+            {
+                proyecto: "EDIFICIO MATISSE",
+                inmobiliaria: "MUNDO VERDE",
+                faseActual: "2. En Construcción",
+                fechaInicio: "agosto de 2022",
+                fechaEntrega: "junio de 2026",
+                banco: "Banco Interbank",
+                cantUnidTotal: 30,
+                vendidos: 21,
+                avanceVenta: 0.7000,
+                velocidadVenta: 0.84,
+                absorcionFix: 0.12,
+                promPrecioLista: 389000,
+                pxm2Soles: 5980,
+                pxm2Dolares: 1595,
+                pisos: 10,
+                dormMin: 2,
+                dormMax: 3,
+                banosMin: 2,
+                banosMax: 2,
+                ascensores: 1,
+                rango0_45: 0,
+                rango46_59: 5,
+                rango60_79: 18,
+                rango80_95: 7,
+                rango96Mas: 0
+            },
+            {
+                proyecto: "Libertador",
+                inmobiliaria: "MULTIURBE",
+                faseActual: "2. En Construcción",
+                fechaInicio: "abril de 2023",
+                fechaEntrega: "mayo de 2026",
+                banco: "Banco Scotiabank",
+                cantUnidTotal: 30,
+                vendidos: 13,
+                avanceVenta: 0.4333,
+                velocidadVenta: 0.62,
+                absorcionFix: 0.11,
+                promPrecioLista: 315400,
+                pxm2Soles: 5320,
+                pxm2Dolares: 1419,
+                pisos: 11,
+                dormMin: 1,
+                dormMax: 3,
+                banosMin: 1,
+                banosMax: 2,
+                ascensores: 1,
+                rango0_45: 5,
+                rango46_59: 13,
+                rango60_79: 8,
+                rango80_95: 4,
+                rango96Mas: 0
+            },
+            {
+                proyecto: "OCEAN AVENUE",
+                inmobiliaria: "SERVIPRO",
+                faseActual: "3. Entrega Inmediata",
+                fechaInicio: "mayo de 2022",
+                fechaEntrega: "octubre de 2025",
+                banco: "Banco BCP",
+                cantUnidTotal: 70,
+                vendidos: 65,
+                avanceVenta: 0.9286,
+                velocidadVenta: 2.10,
+                absorcionFix: 0.19,
+                promPrecioLista: 405200,
+                pxm2Soles: 6490,
+                pxm2Dolares: 1731,
+                pisos: 17,
+                dormMin: 1,
+                dormMax: 3,
+                banosMin: 1,
+                banosMax: 2,
+                ascensores: 2,
+                rango0_45: 14,
+                rango46_59: 16,
+                rango60_79: 36,
+                rango80_95: 4,
+                rango96Mas: 0
+            },
+            {
+                proyecto: "PLAYA GRANDE",
+                inmobiliaria: "INMOBILIARIA COSTA SUR",
+                faseActual: "2. En Construcción",
+                fechaInicio: "junio de 2023",
+                fechaEntrega: "diciembre de 2026",
+                banco: "Banco BCP",
+                cantUnidTotal: 80,
+                vendidos: 52,
+                avanceVenta: 0.6500,
+                velocidadVenta: 2.60,
+                absorcionFix: 0.16,
+                promPrecioLista: 396800,
+                pxm2Soles: 6280,
+                pxm2Dolares: 1675,
+                pisos: 15,
+                dormMin: 1,
+                dormMax: 3,
+                banosMin: 1,
+                banosMax: 2,
+                ascensores: 2,
+                rango0_45: 18,
+                rango46_59: 30,
+                rango60_79: 26,
+                rango80_95: 6,
+                rango96Mas: 0
+            },
+            {
+                proyecto: "REDUCTO",
+                inmobiliaria: "GRUPO VÉRTICE INMOBILIARIO",
+                faseActual: "3. Entrega Inmediata",
+                fechaInicio: "febrero de 2022",
+                fechaEntrega: "setiembre de 2024",
+                banco: "Banco Scotiabank",
+                cantUnidTotal: 60,
+                vendidos: 58,
+                avanceVenta: 0.9667,
+                velocidadVenta: 2.15,
+                absorcionFix: 0.21,
+                promPrecioLista: 478500,
+                pxm2Soles: 6890,
+                pxm2Dolares: 1837,
+                pisos: 14,
+                dormMin: 1,
+                dormMax: 3,
+                banosMin: 1,
+                banosMax: 3,
+                ascensores: 2,
+                rango0_45: 10,
+                rango46_59: 22,
+                rango60_79: 20,
+                rango80_95: 6,
+                rango96Mas: 2
+            }
+        ];
+
+        const SEED_PROJECT_SPECS = [
+            {
+                proyecto: "Amaranta",
+                inmobiliaria: "ABRIL GRUPO INMOBILIARIO",
+                faseActual: "3. Entrega Inmediata",
+                cantUnidTotal: 320,
+                soldCount: 316,
+                startYear: 2022,
+                startMonth: 3,
+                endYear: 2025,
+                endMonth: 12,
+                extCount: 81,
+                extBasePx: 6720,
+                intBasePx: 6010,
+                mix: [
+                    { rango: "0 a 45", area: 41.75, dorms: 1, w: 0.30, pxAdj: 180 },
+                    { rango: "46 a 55", area: 53.02, dorms: 2, w: 0.32, pxAdj: 40 },
+                    { rango: "56 a 69", area: 61.97, dorms: 2, w: 0.25, pxAdj: -60 },
+                    { rango: "70 a 85", area: 74.20, dorms: 3, w: 0.10, pxAdj: -140 },
+                    { rango: "86 a más", area: 92.40, dorms: 3, w: 0.03, pxAdj: -260 }
+                ]
+            },
+            {
+                proyecto: "BOLIVAR 1209",
+                inmobiliaria: "TER INMOBILIARIA",
+                faseActual: "2. En Construcción",
+                cantUnidTotal: 100,
+                soldCount: 89,
+                startYear: 2023,
+                startMonth: 1,
+                endYear: 2026,
+                endMonth: 3,
+                extCount: 81,
+                extBasePx: 6320,
+                intBasePx: 5790,
+                mix: [
+                    { rango: "0 a 45", area: 42.50, dorms: 1, w: 0.28, pxAdj: 160 },
+                    { rango: "46 a 55", area: 51.80, dorms: 2, w: 0.42, pxAdj: 20 },
+                    { rango: "56 a 69", area: 63.40, dorms: 2, w: 0.30, pxAdj: -90 }
+                ]
+            },
+            {
+                proyecto: "EDIFICIO MATISSE",
+                inmobiliaria: "MUNDO VERDE",
+                faseActual: "2. En Construcción",
+                cantUnidTotal: 30,
+                soldCount: 21,
+                startYear: 2022,
+                startMonth: 8,
+                endYear: 2026,
+                endMonth: 2,
+                extCount: 21,
+                extBasePx: 5980,
+                intBasePx: 5500,
+                mix: [
+                    { rango: "46 a 55", area: 54.10, dorms: 2, w: 0.15, pxAdj: 120 },
+                    { rango: "56 a 69", area: 65.20, dorms: 2, w: 0.60, pxAdj: 0 },
+                    { rango: "70 a 85", area: 79.80, dorms: 3, w: 0.25, pxAdj: -110 }
+                ]
+            },
+            {
+                proyecto: "Libertador",
+                inmobiliaria: "MULTIURBE",
+                faseActual: "2. En Construcción",
+                cantUnidTotal: 30,
+                soldCount: 13,
+                startYear: 2023,
+                startMonth: 4,
+                endYear: 2025,
+                endMonth: 11,
+                extCount: 13,
+                extBasePx: 5320,
+                intBasePx: 4950,
+                mix: [
+                    { rango: "0 a 45", area: 44.00, dorms: 1, w: 0.15, pxAdj: 140 },
+                    { rango: "46 a 55", area: 52.30, dorms: 2, w: 0.45, pxAdj: 10 },
+                    { rango: "56 a 69", area: 64.50, dorms: 2, w: 0.25, pxAdj: -70 },
+                    { rango: "70 a 85", area: 78.00, dorms: 3, w: 0.15, pxAdj: -150 }
+                ]
+            },
+            {
+                proyecto: "OCEAN AVENUE",
+                inmobiliaria: "SERVIPRO",
+                faseActual: "3. Entrega Inmediata",
+                cantUnidTotal: 70,
+                soldCount: 65,
+                startYear: 2022,
+                startMonth: 5,
+                endYear: 2025,
+                endMonth: 10,
+                extCount: 31,
+                extBasePx: 6780,
+                intBasePx: 6150,
+                mix: [
+                    { rango: "0 a 45", area: 43.20, dorms: 1, w: 0.20, pxAdj: 190 },
+                    { rango: "46 a 55", area: 54.60, dorms: 2, w: 0.24, pxAdj: 30 },
+                    { rango: "56 a 69", area: 64.80, dorms: 2, w: 0.48, pxAdj: -50 },
+                    { rango: "70 a 85", area: 81.50, dorms: 3, w: 0.08, pxAdj: -130 }
+                ]
+            },
+            {
+                proyecto: "PLAYA GRANDE",
+                inmobiliaria: "INMOBILIARIA COSTA SUR",
+                faseActual: "2. En Construcción",
+                cantUnidTotal: 80,
+                soldCount: 52,
+                startYear: 2023,
+                startMonth: 6,
+                endYear: 2026,
+                endMonth: 1,
+                extCount: 34,
+                extBasePx: 6450,
+                intBasePx: 5960,
+                mix: [
+                    { rango: "0 a 45", area: 42.80, dorms: 1, w: 0.22, pxAdj: 150 },
+                    { rango: "46 a 55", area: 53.50, dorms: 2, w: 0.38, pxAdj: 25 },
+                    { rango: "56 a 69", area: 63.90, dorms: 2, w: 0.32, pxAdj: -65 },
+                    { rango: "70 a 85", area: 78.40, dorms: 3, w: 0.08, pxAdj: -140 }
+                ]
+            },
+            {
+                proyecto: "REDUCTO",
+                inmobiliaria: "GRUPO VÉRTICE INMOBILIARIO",
+                faseActual: "3. Entrega Inmediata",
+                cantUnidTotal: 60,
+                soldCount: 58,
+                startYear: 2022,
+                startMonth: 2,
+                endYear: 2025,
+                endMonth: 8,
+                extCount: 38,
+                extBasePx: 7040,
+                intBasePx: 6520,
+                mix: [
+                    { rango: "0 a 45", area: 43.50, dorms: 1, w: 0.17, pxAdj: 170 },
+                    { rango: "46 a 55", area: 54.00, dorms: 2, w: 0.36, pxAdj: 35 },
+                    { rango: "56 a 69", area: 65.10, dorms: 2, w: 0.34, pxAdj: -55 },
+                    { rango: "70 a 85", area: 80.20, dorms: 3, w: 0.10, pxAdj: -135 },
+                    { rango: "86 a más", area: 98.50, dorms: 3, w: 0.03, pxAdj: -220 }
+                ]
+            }
+        ];
+
+        const FASES_ORDER = ["1. Preventa", "2. En Construcción", "3. Entrega Inmediata"];
+        const RANGOS_ORDER = ["0 a 45", "46 a 55", "56 a 69", "70 a 85", "86 a más"];
+        const MESES_ES = [
+            "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+            "Julio", "Agosto", "Setiembre", "Octubre", "Noviembre", "Diciembre"
+        ];
+
+        let rawSales = [];
+        let processedSales = [];
+        let kpisList = [];
+        let currentDrillRecords = [];
+        let activeTab = "pivot";
+
+        const PIVOT_FILTER_DEFS = [
+            { key: "faseReal", label: "Fase Real" },
+            { key: "rango", label: "Rango Dptos" },
+            { key: "vista", label: "Vista" },
+            { key: "inmobiliaria", label: "Inmobiliaria" },
+            { key: "proyecto", label: "Proyecto" },
+            { key: "tipoInmueble", label: "Tipo Inmueble" },
+            { key: "dormitorios", label: "Dormitorios" },
+            { key: "anio", label: "Año Venta" }
+        ];
+        let pivotFilters = {};
+
+        let activePopover = { activeKey: null, draftMap: {} };
+        let currentZoom = 100;
+
+        // =====================================================================
+        // GESTIÓN DE ACTUALIZACIONES (1 CLIC, LOCAL Y POR INTERNET)
+        // =====================================================================
+        function getActiveUpdateUrl() {
+            const custom = (localStorage.getItem('em_update_url') || '').trim();
+            if (custom) return custom;
+            if (DEFAULT_UPDATE_URL && !DEFAULT_UPDATE_URL.includes('TU-USUARIO')) return DEFAULT_UPDATE_URL;
+            return '';
+        }
+
+        function openOnlineUpdateModal() {
+            const savedUrl = getActiveUpdateUrl() || DEFAULT_UPDATE_URL;
+            const input = document.getElementById('updateServerUrl');
+            if (input) input.value = savedUrl;
+            document.getElementById('updateModal').classList.remove('hidden');
+        }
+
+        function closeOnlineUpdateModal() {
+            document.getElementById('updateModal').classList.add('hidden');
+        }
+
+        async function quickOneClickUpdate() {
+            const url = getActiveUpdateUrl();
+            if (!url) {
+                openOnlineUpdateModal();
+                showToast('Pega tu enlace fijo una sola vez para activar la actualización en 1 clic.');
+                return;
+            }
+            await fetchAndApplyUpdateUrl(url);
+        }
+
+        function applyUpdatedHtmlContent(newHtml) {
+            if (!newHtml || !newHtml.includes('ESTUDIO DE MERCADO')) {
+                showToast('El archivo seleccionado no corresponde a una actualización válida.');
+                return;
+            }
+            const backupState = {
+                rawSales,
+                kpisList,
+                pivotFilters: Object.fromEntries(Object.entries(pivotFilters).map(([k, v]) => [k, [...v]]))
+            };
+            sessionStorage.setItem('em_pending_restore', JSON.stringify(backupState));
+            document.open();
+            document.write(newHtml);
+            document.close();
+        }
+
+        function handleLocalUpdateFile(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                applyUpdatedHtmlContent(ev.target.result);
+            };
+            reader.readAsText(file, 'UTF-8');
+            e.target.value = '';
+        }
+
+        async function checkAndApplyOnlineUpdate() {
+            const url = (document.getElementById('updateServerUrl').value || '').trim();
+            if (!url) {
+                showToast('Ingresa una URL válida para guardar como enlace fijo.');
+                return;
+            }
+            localStorage.setItem('em_update_url', url);
+            closeOnlineUpdateModal();
+            await fetchAndApplyUpdateUrl(url);
+        }
+
+        async function fetchAndApplyUpdateUrl(url) {
+            showToast('Comprobando actualizaciones...');
+            try {
+                const cacheBustUrl = url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
+                const resp = await fetch(cacheBustUrl, { cache: 'no-store' });
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const htmlText = await resp.text();
+                if (!htmlText || !htmlText.includes('ESTUDIO DE MERCADO')) {
+                    showToast('No se encontró un paquete válido en el servidor.');
+                    return;
+                }
+                const versionMatch = htmlText.match(/const\s+APP_VERSION\s*=\s*["']([^"']+)["']/);
+                const remoteVersion = versionMatch ? versionMatch[1].trim() : '';
+                if (remoteVersion && remoteVersion === APP_VERSION) {
+                    showToast(`Ya tienes la última versión instalada (v${APP_VERSION}).`);
+                    return;
+                }
+                showToast(`Instalando nueva versión${remoteVersion ? ' v' + remoteVersion : ''}...`);
+                setTimeout(() => applyUpdatedHtmlContent(htmlText), 500);
+            } catch (err) {
+                showToast('No se pudo conectar al enlace. Verifica Internet o usa "Cargar actualización local".');
+            }
+        }
+
+        // =====================================================================
+        // MENÚS SUPERIORES, PESTAÑAS, ZOOM Y NOTIFICACIONES
+        // =====================================================================
+        function toggleMenu(menuId, triggerBtn) {
+            const target = document.getElementById(menuId);
+            const isOpen = target && target.classList.contains('open');
+            closeMenus();
+            if (target && !isOpen) {
+                target.classList.add('open');
+                if (triggerBtn) triggerBtn.classList.add('active');
+            }
+        }
+
+        function closeMenus() {
+            document.querySelectorAll('.menu-dropdown').forEach(el => el.classList.remove('open'));
+            document.querySelectorAll('.menu-trigger').forEach(el => el.classList.remove('active'));
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            document.getElementById('tabBtnPivot').classList.toggle('active', tab === 'pivot');
+            document.getElementById('tabBtnKpis').classList.toggle('active', tab === 'kpis');
+            document.getElementById('tabViewPivot').classList.toggle('hidden', tab !== 'pivot');
+            document.getElementById('tabViewKpis').classList.toggle('hidden', tab !== 'kpis');
+            closePopover();
+        }
+
+        function changeZoom(delta) {
+            currentZoom = Math.min(150, Math.max(60, currentZoom + delta));
+            applyZoom();
+        }
+
+        function resetZoom() {
+            currentZoom = 100;
+            applyZoom();
+        }
+
+        function applyZoom() {
+            document.documentElement.style.setProperty('--table-zoom', (currentZoom / 100).toFixed(2));
+            const lbl = document.getElementById('zoomLevelLabel');
+            if (lbl) lbl.textContent = currentZoom + '%';
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            let banner = document.getElementById('toastBanner');
+            if (!banner) {
+                banner = document.createElement('div');
+                banner.id = 'toastBanner';
+                banner.className = 'toast-banner';
+                document.body.appendChild(banner);
+            }
+            banner.textContent = msg;
+            banner.style.opacity = '1';
+            banner.style.transform = 'translateY(0)';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                banner.style.opacity = '0';
+                banner.style.transform = 'translateY(8px)';
+            }, 3400);
+        }
+
+        // =====================================================================
+        // UTILIDADES DE NORMALIZACIÓN Y CÁLCULO INMOBILIARIO
+        // =====================================================================
+        function normalizeText(val) {
+            return String(val ?? '').trim();
+        }
+
+        function normKey(val) {
+            return normalizeText(val)
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
+        }
+
+        function parseNum(val) {
+            if (typeof val === 'number') return isFinite(val) ? val : NaN;
+            if (val === null || val === undefined) return NaN;
+            let s = String(val).trim();
+            if (!s || s === '-' || s === '—' || s.toLowerCase() === 'null' || s.toLowerCase() === 'nan') return NaN;
+            const isPct = s.includes('%');
+            s = s.replace(/[S$\/%\s]/g, '');
+            if (s.includes(',') && s.includes('.')) {
+                if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+                    s = s.replace(/\./g, '').replace(',', '.');
+                } else {
+                    s = s.replace(/,/g, '');
+                }
+            } else if (s.includes(',')) {
+                const parts = s.split(',');
+                if (parts[1] && parts[1].length === 3 && parts[0].length >= 1) {
+                    s = s.replace(/,/g, '');
+                } else {
+                    s = s.replace(',', '.');
+                }
+            }
+            const n = parseFloat(s);
+            if (!isFinite(n)) return NaN;
+            return isPct ? n / 100 : n;
+        }
+
+        function classifyRango(area) {
+            if (!isFinite(area) || area <= 0) return "Sin Rango";
+            if (area <= 45.999) return "0 a 45";
+            if (area <= 55.999) return "46 a 55";
+            if (area <= 69.999) return "56 a 69";
+            if (area <= 85.999) return "70 a 85";
+            return "86 a más";
+        }
+
+        function normalizeFase(raw) {
+            const k = normKey(raw);
+            if (!k) return "1. Preventa";
+            if (k.includes('entrega') || k.includes('inmediat') || k.startsWith('3')) return "3. Entrega Inmediata";
+            if (k.includes('construc') || k.startsWith('2')) return "2. En Construcción";
+            return "1. Preventa";
+        }
+
+        function normalizeVista(raw) {
+            const k = normKey(raw);
+            if (k.includes('ext')) return "EXTERIOR";
+            if (k.includes('int')) return "INTERIOR";
+            return raw ? normalizeText(raw).toUpperCase() : "EXTERIOR";
+        }
+
+        function parseFechaVenta(rawVal) {
+            if (rawVal instanceof Date && !isNaN(rawVal)) {
+                const y = rawVal.getFullYear();
+                const m = rawVal.getMonth() + 1;
+                const d = rawVal.getDate();
+                return {
+                    date: rawVal,
+                    anio: String(y),
+                    mesNum: m,
+                    diaNum: d,
+                    sortKey: y * 10000 + m * 100 + d,
+                    label: `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`
+                };
+            }
+            if (typeof rawVal === 'number' && rawVal > 20000) {
+                const dt = new Date(Math.round((rawVal - 25569) * 86400 * 1000));
+                if (!isNaN(dt)) {
+                    const y = dt.getUTCFullYear();
+                    const m = dt.getUTCMonth() + 1;
+                    const d = dt.getUTCDate();
+                    return {
+                        date: dt,
+                        anio: String(y),
+                        mesNum: m,
+                        diaNum: d,
+                        sortKey: y * 10000 + m * 100 + d,
+                        label: `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`
+                    };
+                }
+            }
+            const s = normalizeText(rawVal);
+            if (!s) return { date: null, anio: 'Sin Año', mesNum: 0, diaNum: 0, sortKey: 0, label: 'Sin Fecha' };
+
+            // 1. Formatos numéricos completos: dd/mm/yyyy, dd-mm-yyyy o yyyy-mm-dd
+            const isoMatch = s.match(/^(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+            if (isoMatch) {
+                const y = parseInt(isoMatch[1], 10);
+                const m = parseInt(isoMatch[2], 10);
+                const d = parseInt(isoMatch[3], 10);
+                return {
+                    date: new Date(y, m - 1, d),
+                    anio: String(y),
+                    mesNum: m,
+                    diaNum: d,
+                    sortKey: y * 10000 + m * 100 + d,
+                    label: `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`
+                };
+            }
+            const dmyMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})/);
+            if (dmyMatch) {
+                const d = parseInt(dmyMatch[1], 10);
+                const m = parseInt(dmyMatch[2], 10);
+                const y = parseInt(dmyMatch[3], 10);
+                return {
+                    date: new Date(y, m - 1, d),
+                    anio: String(y),
+                    mesNum: m,
+                    diaNum: d,
+                    sortKey: y * 10000 + m * 100 + d,
+                    label: `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`
+                };
+            }
+
+            // 2. Formatos textuales: "15 de marzo de 2023" o "marzo de 2023"
+            const k = normKey(s);
+            const yearMatch = k.match(/(20\d{2})/);
+            const anio = yearMatch ? yearMatch[1] : 'Sin Año';
+            let mesNum = 0;
+
+            const monthNames = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
+            monthNames.forEach((m, idx) => {
+                if (k.includes(m)) mesNum = idx + 1;
+            });
+            if (!mesNum && k.includes('septiembre')) mesNum = 9;
+
+            const dayMatch = k.match(/^(\d{1,2})\s*(?:de|\/|\-)/);
+            const diaNum = dayMatch ? parseInt(dayMatch[1], 10) : 1;
+            const yNum = yearMatch ? parseInt(anio, 10) : 0;
+            const sortKey = yNum * 10000 + mesNum * 100 + diaNum;
+            const label = (mesNum >= 1 && mesNum <= 12 && yearMatch)
+                ? (dayMatch ? `${String(diaNum).padStart(2, '0')}/${String(mesNum).padStart(2, '0')}/${anio}` : `${MESES_ES[mesNum - 1]} de ${anio}`)
+                : s;
+            return { date: null, anio, mesNum, diaNum, sortKey, label };
+        }
+
+        function buildFullFechaVenta(r) {
+            const dRaw = parseNum(r.diaVenta);
+            const yRaw = parseNum(r.anioVenta);
+            const mText = normalizeText(r.mesVenta);
+
+            let mNum = parseInt(mText, 10);
+            if (!isFinite(mNum) || mNum < 1 || mNum > 12) {
+                const mk = normKey(mText);
+                const monthNames = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
+                const idx = monthNames.findIndex(m => mk.includes(m));
+                if (idx !== -1) mNum = idx + 1;
+                else if (mk.includes('septiembre')) mNum = 9;
+                else mNum = 0;
+            }
+
+            if (isFinite(yRaw) && yRaw >= 2000 && mNum >= 1 && mNum <= 12) {
+                const y = Math.round(yRaw);
+                const d = (isFinite(dRaw) && dRaw >= 1 && dRaw <= 31) ? Math.round(dRaw) : 1;
+                return {
+                    date: new Date(y, mNum - 1, d),
+                    anio: String(y),
+                    mesNum: mNum,
+                    diaNum: d,
+                    sortKey: y * 10000 + mNum * 100 + d,
+                    label: `${String(d).padStart(2, '0')}/${String(mNum).padStart(2, '0')}/${y}`
+                };
+            }
+            return parseFechaVenta(r.fechaVenta);
+        }
+
+        function reprocessAll() {
+            const kpiMap = new Map();
+            kpisList.forEach(k => {
+                const key = normKey(k.proyecto);
+                if (key) kpiMap.set(key, k);
+            });
+
+            // 1. Leer directamente los valores exactos que ya vienen en cada celda del Excel
+            const tempRows = [];
+            rawSales.forEach((r, idx) => {
+                const pxm2 = parseNum(r.pxm2Soles);
+                if (!isFinite(pxm2) || pxm2 <= 0) return;
+
+                const proj = normalizeText(r.proyecto) || "Sin Proyecto";
+                const kpi = kpiMap.get(normKey(proj));
+                const inmob = normalizeText(r.inmobiliaria) || (kpi ? kpi.inmobiliaria : "Sin Inmobiliaria");
+                const cantUnid = isFinite(parseNum(r.cantUnidTotal)) && parseNum(r.cantUnidTotal) > 0
+                    ? parseNum(r.cantUnidTotal)
+                    : (kpi && isFinite(kpi.cantUnidTotal) ? kpi.cantUnidTotal : 0);
+
+                const area = parseNum(r.areaTotal);
+                const rango = RANGOS_ORDER.includes(normalizeText(r.rango)) ? normalizeText(r.rango) : classifyRango(area);
+                const vista = normalizeVista(r.vista);
+                const fInfo = buildFullFechaVenta(r);
+                const precioCierre = isFinite(parseNum(r.precioCierre)) && parseNum(r.precioCierre) > 0
+                    ? parseNum(r.precioCierre)
+                    : (isFinite(area) && area > 0 ? pxm2 * area : 0);
+
+                const hasExplicitFaseReal = normalizeText(r.faseReal) !== '';
+                const explicitFase = hasExplicitFaseReal ? normalizeFase(r.faseReal) : '';
+
+                tempRows.push({
+                    origIdx: idx,
+                    proyecto: proj,
+                    inmobiliaria: inmob,
+                    cantUnidTotal: cantUnid,
+                    fechaVenta: fInfo.label,
+                    anio: fInfo.anio,
+                    mesNum: fInfo.mesNum,
+                    diaNum: fInfo.diaNum,
+                    sortKey: fInfo.sortKey,
+                    hasExplicitFaseReal,
+                    explicitFase,
+                    rawFaseProyecto: normalizeText(r.faseProyecto || (kpi ? kpi.faseActual : '')),
+                    kpi,
+                    rango,
+                    areaTotal: isFinite(area) ? area : 0,
+                    piso: normalizeText(r.piso || '—'),
+                    dormitorios: normalizeText(r.dormitorios || '—'),
+                    vista,
+                    tipoInmueble: normalizeText(r.tipoInmueble || 'Departamento'),
+                    precioCierre,
+                    pxm2Soles: pxm2,
+                    velxfase: parseNum(r.velxfase),
+                    velxfaseRango: parseNum(r.velxfaseRango)
+                });
+            });
+
+            // 2. Agrupar por proyecto, ordenar por fecha completa (YYYYMMDD) y aplicar:
+            //    30% Preventa | 50% Construcción (hasta 80%) | Saldo 20% Entrega Inmediata (> 80%)
+            const byProject = new Map();
+            tempRows.forEach(item => {
+                if (!byProject.has(item.proyecto)) byProject.set(item.proyecto, []);
+                byProject.get(item.proyecto).push(item);
+            });
+
+            const cleaned = [];
+            byProject.forEach(items => {
+                // Orden cronológico exacto por fecha completa (YYYYMMDD)
+                items.sort((a, b) => (a.sortKey - b.sortKey) || (a.origIdx - b.origIdx));
+
+                const totalUnits = items[0].cantUnidTotal > 0 ? items[0].cantUnidTotal : items.length;
+
+                items.forEach((item, idx) => {
+                    const conteoAcum = idx + 1;
+                    const pctAvance = conteoAcum / Math.max(1, totalUnits);
+
+                    // Regla estricta sobre el total de unidades del proyecto:
+                    // - Primer 30% (<= 0.30): 1. Preventa
+                    // - Siguiente 50% (<= 0.80): 2. En Construcción
+                    // - Saldo 20% (> 0.80): 3. Entrega Inmediata
+                    let faseReal;
+                    if (pctAvance <= 0.30) {
+                        faseReal = "1. Preventa";
+                    } else if (pctAvance <= 0.80) {
+                        faseReal = "2. En Construcción";
+                    } else {
+                        faseReal = "3. Entrega Inmediata";
+                    }
+
+                    cleaned.push({
+                        ...item,
+                        conteoAcum,
+                        pctAvance,
+                        faseReal
+                    });
+                });
+            });
+
+            // 3. Calcular Velxfase y VelxfaseRango por meses calendario activos en cada Fase Real
+            const projFaseMonths = new Map();
+            const projFaseUnits = new Map();
+            const projFaseVistaUnits = new Map();
+            const projFaseRangoUnits = new Map();
+            const projFaseVistaRangoUnits = new Map();
+
+            cleaned.forEach(item => {
+                const pfKey = `${item.proyecto}||${item.faseReal}`;
+                if (!projFaseMonths.has(pfKey)) projFaseMonths.set(pfKey, new Set());
+                const yearMonthKey = item.sortKey > 0 ? Math.floor(item.sortKey / 100) : 0;
+                if (yearMonthKey > 0) projFaseMonths.get(pfKey).add(yearMonthKey);
+                projFaseUnits.set(pfKey, (projFaseUnits.get(pfKey) || 0) + 1);
+
+                const pfvKey = `${item.proyecto}||${item.faseReal}||${item.vista}`;
+                projFaseVistaUnits.set(pfvKey, (projFaseVistaUnits.get(pfvKey) || 0) + 1);
+
+                const pfrKey = `${item.proyecto}||${item.faseReal}||${item.rango}`;
+                projFaseRangoUnits.set(pfrKey, (projFaseRangoUnits.get(pfrKey) || 0) + 1);
+
+                const pfvrKey = `${item.proyecto}||${item.faseReal}||${item.vista}||${item.rango}`;
+                projFaseVistaRangoUnits.set(pfvrKey, (projFaseVistaRangoUnits.get(pfvrKey) || 0) + 1);
+            });
+
+            cleaned.forEach(item => {
+                const pfKey = `${item.proyecto}||${item.faseReal}`;
+                const pfvKey = `${item.proyecto}||${item.faseReal}||${item.vista}`;
+                const pfrKey = `${item.proyecto}||${item.faseReal}||${item.rango}`;
+                const pfvrKey = `${item.proyecto}||${item.faseReal}||${item.vista}||${item.rango}`;
+                const months = Math.max(1, projFaseMonths.get(pfKey)?.size || 1);
+
+                item.velxfase = (projFaseVistaUnits.get(pfvKey) || 0) / months;
+                item.velxfaseProjTotal = (projFaseUnits.get(pfKey) || 0) / months;
+
+                item.velxfaseRango = (projFaseVistaRangoUnits.get(pfvrKey) || 0) / months;
+                item.velxfaseRangoProjTotal = (projFaseRangoUnits.get(pfrKey) || 0) / months;
+            });
+
+            processedSales = cleaned;
+            syncFilterOptions();
+            updateHeaderStats();
+            renderPivotTable();
+            renderKpisTable();
+        }
+
+        function updateHeaderStats() {
+            const projs = new Set([
+                ...processedSales.map(r => r.proyecto),
+                ...kpisList.map(k => k.proyecto)
+            ]);
+            const pill = document.getElementById('headerStatsPill');
+            if (pill) {
+                pill.textContent = `${processedSales.length.toLocaleString('es-PE')} registros • ${projs.size} proyectos`;
+            }
+        }
+
+        // =====================================================================
+        // FILTROS UNIFICADOS
+        // =====================================================================
+        function getAllOptionsForDim(key) {
+            const vals = new Set();
+            processedSales.forEach(r => {
+                const v = normalizeText(r[key]);
+                if (v) vals.add(v);
+            });
+            const arr = Array.from(vals);
+            if (key === 'faseReal') return arr.sort((a, b) => FASES_ORDER.indexOf(a) - FASES_ORDER.indexOf(b));
+            if (key === 'rango') return arr.sort((a, b) => RANGOS_ORDER.indexOf(a) - RANGOS_ORDER.indexOf(b));
+            if (key === 'vista') return arr.sort((a, b) => (a === 'EXTERIOR' ? -1 : 1));
+            return arr.sort((a, b) => a.localeCompare(b, 'es'));
+        }
+
+        function syncFilterOptions() {
+            PIVOT_FILTER_DEFS.forEach(def => {
+                const opts = getAllOptionsForDim(def.key);
+                if (!pivotFilters[def.key] || pivotFilters[def.key].size === 0) {
+                    pivotFilters[def.key] = new Set(opts);
+                } else {
+                    const valid = new Set(opts);
+                    const next = new Set([...pivotFilters[def.key]].filter(x => valid.has(x)));
+                    pivotFilters[def.key] = next.size > 0 ? next : new Set(opts);
+                }
+            });
+            updateActiveFilterSummary();
+        }
+
+        function getFilteredSales() {
+            return processedSales.filter(r => {
+                return PIVOT_FILTER_DEFS.every(def => {
+                    const set = pivotFilters[def.key];
+                    if (!set || set.size === 0) return true;
+                    return set.has(normalizeText(r[def.key]));
+                });
+            });
+        }
+
+        function updateActiveFilterSummary() {
+            let activeCount = 0;
+            const tags = [];
+            PIVOT_FILTER_DEFS.forEach(def => {
+                const allOpts = getAllOptionsForDim(def.key);
+                const sel = pivotFilters[def.key] || new Set();
+                if (allOpts.length > 0 && sel.size < allOpts.length) {
+                    activeCount++;
+                    tags.push(`<span class="mini-active-tag">${def.label}: ${sel.size}/${allOpts.length}</span>`);
+                }
+            });
+
+            const badge = document.getElementById('pivotActiveFilterBadge');
+            const btn = document.getElementById('btnUnifiedPivotFilters');
+            const summary = document.getElementById('pivotActiveTagsSummary');
+            const resetBtn = document.getElementById('btnResetPivotInline');
+
+            if (activeCount > 0) {
+                badge.textContent = activeCount;
+                badge.classList.remove('hidden');
+                btn.classList.add('has-active');
+                summary.innerHTML = tags.join('');
+                resetBtn.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+                btn.classList.remove('has-active');
+                summary.innerHTML = '<span>Mostrando todos los registros (sin filtros restrictivos)</span>';
+                resetBtn.classList.add('hidden');
+            }
+        }
+
+        function openUnifiedFilterPanel(event) {
+            if (event) event.stopPropagation();
+            const panel = document.getElementById('multiPopover');
+            const btn = document.getElementById('btnUnifiedPivotFilters');
+            if (!panel.classList.contains('hidden')) {
+                closePopover();
+                return;
+            }
+            if (!activePopover.activeKey) {
+                activePopover.activeKey = PIVOT_FILTER_DEFS[0].key;
+            }
+            renderUnifiedDimList();
+            renderPopoverOptions();
+
+            panel.classList.remove('hidden');
+            const rect = btn.getBoundingClientRect();
+            const top = Math.min(window.innerHeight - 430, rect.bottom + 6);
+            const left = Math.min(window.innerWidth - 575, Math.max(12, rect.left));
+            panel.style.top = Math.max(12, top) + 'px';
+            panel.style.left = left + 'px';
+        }
+
+        function closePopover() {
+            const panel = document.getElementById('multiPopover');
+            if (panel) panel.classList.add('hidden');
+        }
+
+        function selectFilterDimension(key) {
+            activePopover.activeKey = key;
+            document.getElementById('popoverSearch').value = '';
+            renderUnifiedDimList();
+            renderPopoverOptions();
+        }
+
+        function renderUnifiedDimList() {
+            const listEl = document.getElementById('ufpDimensionList');
+            listEl.innerHTML = PIVOT_FILTER_DEFS.map(def => {
+                const allOpts = getAllOptionsForDim(def.key);
+                const sel = pivotFilters[def.key] || new Set(allOpts);
+                const isFiltered = allOpts.length > 0 && sel.size < allOpts.length;
+                const isActive = activePopover.activeKey === def.key;
+                return `
+                    <button type="button" class="ufp-dim-item ${isActive ? 'active' : ''}" onclick="selectFilterDimension('${def.key}')">
+                        <span>${def.label}</span>
+                        <span class="ufp-dim-badge ${isFiltered ? 'filtered' : ''}">${sel.size}/${allOpts.length}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderPopoverOptions() {
+            const key = activePopover.activeKey || PIVOT_FILTER_DEFS[0].key;
+            const def = PIVOT_FILTER_DEFS.find(d => d.key === key);
+            document.getElementById('ufpCurrentDimTitle').textContent = def ? def.label : 'Opciones';
+
+            const q = normKey(document.getElementById('popoverSearch').value);
+            const allOpts = getAllOptionsForDim(key);
+            const selSet = pivotFilters[key] || new Set(allOpts);
+            const filtered = allOpts.filter(o => normKey(o).includes(q));
+
+            const container = document.getElementById('popoverOptions');
+            if (filtered.length === 0) {
+                container.innerHTML = '<div style="padding:12px; font-size:12px; color:#94A3B8; text-align:center;">Sin coincidencias</div>';
+                return;
+            }
+            container.innerHTML = filtered.map(opt => {
+                const checked = selSet.has(opt) ? 'checked' : '';
+                const safeOpt = opt.replace(/"/g, '&quot;');
+                return `
+                    <label class="popover-option">
+                        <input type="checkbox" ${checked} onchange="toggleFilterOption('${key}', '${safeOpt.replace(/'/g, "\\'")}', this.checked)">
+                        <span>${opt}</span>
+                    </label>
+                `;
+            }).join('');
+        }
+
+        function toggleFilterOption(key, value, isChecked) {
+            if (!pivotFilters[key]) pivotFilters[key] = new Set(getAllOptionsForDim(key));
+            if (isChecked) {
+                pivotFilters[key].add(value);
+            } else {
+                pivotFilters[key].delete(value);
+            }
+            renderUnifiedDimList();
+            updateActiveFilterSummary();
+            renderPivotTable();
+        }
+
+        function popoverToggleAll(selectAll) {
+            const key = activePopover.activeKey || PIVOT_FILTER_DEFS[0].key;
+            const allOpts = getAllOptionsForDim(key);
+            pivotFilters[key] = selectAll ? new Set(allOpts) : new Set();
+            renderUnifiedDimList();
+            renderPopoverOptions();
+            updateActiveFilterSummary();
+            renderPivotTable();
+        }
+
+        function resetPivotFilters() {
+            PIVOT_FILTER_DEFS.forEach(def => {
+                pivotFilters[def.key] = new Set(getAllOptionsForDim(def.key));
+            });
+            updateActiveFilterSummary();
+            renderPivotTable();
+        }
+
+        function resetUnifiedPanelFilters() {
+            resetPivotFilters();
+            renderUnifiedDimList();
+            renderPopoverOptions();
+        }
+
+        // =====================================================================
+        // MAPA DE CALOR (3 COLORES: ROJO #F8696B -> AMARILLO #FFEB84 -> VERDE #63BE7B)
+        // =====================================================================
+        function getHeatmapStyle(val, min, max) {
+            const chk = document.getElementById('cfgHeatmapColors');
+            if (!chk || !chk.checked || !isFinite(val) || !isFinite(min) || !isFinite(max) || max <= min) {
+                return '';
+            }
+            const t = Math.max(0, Math.min(1, (val - min) / (max - min)));
+            let r, g, b;
+            if (t < 0.5) {
+                const p = t / 0.5;
+                r = Math.round(248 + (255 - 248) * p);
+                g = Math.round(105 + (235 - 105) * p);
+                b = Math.round(107 + (132 - 107) * p);
+            } else {
+                const p = (t - 0.5) / 0.5;
+                r = Math.round(255 + (99 - 255) * p);
+                g = Math.round(235 + (190 - 235) * p);
+                b = Math.round(132 + (123 - 132) * p);
+            }
+            return `background-color: rgb(${r}, ${g}, ${b}); color: #0F172A; font-weight: 600;`;
+        }
+
+        // =====================================================================
+        // RENDER DE LAS 3 TABLAS DINÁMICAS
+        // =====================================================================
+        function renderPivotTable() {
+            const data = getFilteredSales();
+            document.getElementById('pivotVisibleCount').textContent = `${data.length.toLocaleString('es-PE')} unidades en muestra`;
+
+            renderSinglePivotMetric({
+                data,
+                headId: 'pivotHead',
+                bodyId: 'pivotBody',
+                footId: 'pivotFoot',
+                cornerLabel: 'Fase Real (PxM2 S/)',
+                metricField: 'pxm2Soles',
+                decimals: 0,
+                prefix: 'S/ ',
+                showFooterValues: true,
+                includeRanges: true
+            });
+
+            renderSinglePivotMetric({
+                data,
+                headId: 'velPivotHead',
+                bodyId: 'velPivotBody',
+                footId: 'velPivotFoot',
+                cornerLabel: 'Fase Real (Velxfase)',
+                metricField: 'velxfase',
+                decimals: 2,
+                prefix: '',
+                showFooterValues: false,
+                includeRanges: false
+            });
+
+            renderSinglePivotMetric({
+                data,
+                headId: 'velRangePivotHead',
+                bodyId: 'velRangePivotBody',
+                footId: 'velRangePivotFoot',
+                cornerLabel: 'Fase Real (VelxfaseRango)',
+                metricField: 'velxfaseRango',
+                decimals: 2,
+                prefix: '',
+                showFooterValues: false,
+                includeRanges: true
+            });
+        }
+
+        function renderSinglePivotMetric({ data, headId, bodyId, footId, cornerLabel, metricField, decimals, prefix, showFooterValues, includeRanges }) {
+            const headEl = document.getElementById(headId);
+            const bodyEl = document.getElementById(bodyId);
+            const footEl = document.getElementById(footId);
+
+            if (!data || data.length === 0) {
+                headEl.innerHTML = `<tr><th class="th-corner" style="width:165px;">${cornerLabel}</th><th class="th-vista-ext">Sin datos cargados</th></tr>`;
+                bodyEl.innerHTML = `<tr><td colspan="2" style="padding:28px; text-align:center; color:#64748B;">Carga tu Excel de Precios con el botón <strong>1. Cargar Precios</strong> o abre un estudio guardado.</td></tr>`;
+                footEl.innerHTML = '';
+                return;
+            }
+
+            const vistas = ['EXTERIOR', 'INTERIOR'].filter(v => data.some(r => r.vista === v));
+            const vistaCols = {};
+            vistas.forEach(v => {
+                const map = new Map();
+                data.filter(r => r.vista === v).forEach(r => {
+                    if (!map.has(r.proyecto)) {
+                        map.set(r.proyecto, {
+                            proyecto: r.proyecto,
+                            inmobiliaria: r.inmobiliaria,
+                            cantUnidTotal: r.cantUnidTotal
+                        });
+                    }
+                });
+                vistaCols[v] = Array.from(map.values()).sort((a, b) => a.proyecto.localeCompare(b.proyecto, 'es'));
+            });
+
+            // Calcular min/max para heatmap con fórmulas exactas:
+            // - pxm2Soles: Ponderado = Suma(Precio Cierre) / Suma(Área Total) (o promedio si no hay área)
+            // - velxfase / velxfaseRango: Suma de velocidades únicas por proyecto en el grupo
+            const cellVals = [];
+            const fasesPresent = FASES_ORDER.filter(f => data.some(r => r.faseReal === f));
+            const rangosPresent = RANGOS_ORDER.filter(rg => data.some(r => r.rango === rg));
+
+            const calcMetric = (arr, isAcrossVistas = false) => {
+                if (!arr || arr.length === 0) return NaN;
+                if (metricField === 'pxm2Soles') {
+                    // Promedio aritmético exacto de la columna PxM2 S/ (igual que PROMEDIO en Tabla Dinámica de Excel)
+                    const valid = arr.map(x => x.pxm2Soles).filter(v => isFinite(v) && v > 0);
+                    return valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : NaN;
+                } else {
+                    // Velocidad de venta: promedio único dentro de cada (proyecto + fase + vista/rango) y suma entre proyectos
+                    const groupMap = new Map();
+                    arr.forEach(x => {
+                        const val = isAcrossVistas
+                            ? (metricField === 'velxfase' ? (x.velxfaseProjTotal || x.velxfase) : (x.velxfaseRangoProjTotal || x.velxfaseRango))
+                            : x[metricField];
+                        if (!isFinite(val) || val <= 0) return;
+                        const gKey = isAcrossVistas
+                            ? `${x.proyecto}||${x.faseReal}||${includeRanges ? x.rango : ''}`
+                            : `${x.proyecto}||${x.faseReal}||${x.vista}||${includeRanges ? x.rango : ''}`;
+                        if (!groupMap.has(gKey)) groupMap.set(gKey, []);
+                        groupMap.get(gKey).push(val);
+                    });
+                    if (groupMap.size === 0) return NaN;
+                    let totalVel = 0;
+                    groupMap.forEach(vals => {
+                        totalVel += vals.reduce((a, b) => a + b, 0) / vals.length;
+                    });
+                    return totalVel;
+                }
+            };
+
+            const fmtVal = (v) => {
+                if (!isFinite(v)) return '—';
+                return prefix + v.toLocaleString('es-PE', {
+                    minimumFractionDigits: decimals,
+                    maximumFractionDigits: decimals
+                });
+            };
+
+            fasesPresent.forEach(f => {
+                if (includeRanges) {
+                    rangosPresent.forEach(rg => {
+                        vistas.forEach(v => {
+                            vistaCols[v].forEach(col => {
+                                const sub = data.filter(r => r.faseReal === f && r.rango === rg && r.vista === v && r.proyecto === col.proyecto);
+                                const val = calcMetric(sub, false);
+                                if (isFinite(val)) cellVals.push(val);
+                            });
+                        });
+                    });
+                } else {
+                    vistas.forEach(v => {
+                        vistaCols[v].forEach(col => {
+                            const sub = data.filter(r => r.faseReal === f && r.vista === v && r.proyecto === col.proyecto);
+                            const val = calcMetric(sub, false);
+                            if (isFinite(val)) cellVals.push(val);
+                        });
+                    });
+                }
+            });
+
+            const minVal = cellVals.length ? Math.min(...cellVals) : 0;
+            const maxVal = cellVals.length ? Math.max(...cellVals) : 0;
+
+            // Construir THEAD de 4 filas
+            let r1 = `<tr><th class="th-corner" rowspan="4" style="width:155px;">${cornerLabel}</th>`;
+            let r2 = `<tr>`;
+            let r3 = `<tr>`;
+            let r4 = `<tr>`;
+
+            vistas.forEach(v => {
+                const cols = vistaCols[v];
+                const vistaCls = v === 'EXTERIOR' ? 'th-vista-ext' : 'th-vista-int';
+                r1 += `<th class="${vistaCls}" colspan="${cols.length}">${v}</th>`;
+                r1 += `<th class="th-vista-sub" rowspan="4" style="width:74px;">Total ${v}</th>`;
+                cols.forEach(c => {
+                    r2 += `<th class="th-unids">${c.cantUnidTotal > 0 ? c.cantUnidTotal + ' unid.' : '—'}</th>`;
+                    r3 += `<th class="th-proj">${c.proyecto}</th>`;
+                    r4 += `<th class="th-inmob">${c.inmobiliaria}</th>`;
+                });
+            });
+            r1 += `<th class="th-total-gen" rowspan="4" style="width:82px;">Total general</th></tr>`;
+            r2 += `</tr>`;
+            r3 += `</tr>`;
+            r4 += `</tr>`;
+            headEl.innerHTML = r1 + r2 + r3 + r4;
+
+            // Construir TBODY (Fase Real -> Rangos)
+            let bodyHtml = '';
+            fasesPresent.forEach(f => {
+                const faseRows = data.filter(r => r.faseReal === f);
+                // Fila cabecera de Fase
+                let fRow = `<tr class="row-fase"><td>${f}</td>`;
+                vistas.forEach(v => {
+                    vistaCols[v].forEach(c => {
+                        const sub = faseRows.filter(r => r.vista === v && r.proyecto === c.proyecto);
+                        const val = calcMetric(sub, false);
+                        if (isFinite(val)) {
+                            const style = metricField === 'velxfase' ? getHeatmapStyle(val, minVal, maxVal) : '';
+                            fRow += `<td class="cell-val" style="${style}" onclick="openDrilldown('${f}','','${v}','${c.proyecto.replace(/'/g, "\\'")}')">${fmtVal(val)}</td>`;
+                        } else {
+                            fRow += `<td class="cell-empty">—</td>`;
+                        }
+                    });
+                    const vSub = faseRows.filter(r => r.vista === v);
+                    const vVal = calcMetric(vSub, false);
+                    fRow += isFinite(vVal)
+                        ? `<td class="cell-sub" onclick="openDrilldown('${f}','','${v}','')">${fmtVal(vVal)}</td>`
+                        : `<td class="cell-empty">—</td>`;
+                });
+                const totFase = calcMetric(faseRows, true);
+                fRow += isFinite(totFase)
+                    ? `<td class="cell-tot" onclick="openDrilldown('${f}','','','')">${fmtVal(totFase)}</td></tr>`
+                    : `<td class="cell-empty">—</td></tr>`;
+                bodyHtml += fRow;
+
+                // Filas de Rangos dentro de la Fase (Tabla 1 y Tabla 3)
+                if (includeRanges) {
+                    rangosPresent.forEach(rg => {
+                        const frRows = faseRows.filter(r => r.rango === rg);
+                        if (frRows.length === 0) return;
+                        let rRow = `<tr class="row-rango"><td>${rg}</td>`;
+                        vistas.forEach(v => {
+                            vistaCols[v].forEach(c => {
+                                const sub = frRows.filter(r => r.vista === v && r.proyecto === c.proyecto);
+                                const val = calcMetric(sub, false);
+                                if (isFinite(val)) {
+                                    const style = getHeatmapStyle(val, minVal, maxVal);
+                                    rRow += `<td class="cell-val" style="${style}" onclick="openDrilldown('${f}','${rg}','${v}','${c.proyecto.replace(/'/g, "\\'")}')">${fmtVal(val)}</td>`;
+                                } else {
+                                    rRow += `<td class="cell-empty">—</td>`;
+                                }
+                            });
+                            const vSub = frRows.filter(r => r.vista === v);
+                            const vVal = calcMetric(vSub, false);
+                            rRow += isFinite(vVal)
+                                ? `<td class="cell-sub" onclick="openDrilldown('${f}','${rg}','${v}','')">${fmtVal(vVal)}</td>`
+                                : `<td class="cell-empty">—</td>`;
+                        });
+                        const totFr = calcMetric(frRows, true);
+                        rRow += isFinite(totFr)
+                            ? `<td class="cell-tot" onclick="openDrilldown('${f}','${rg}','','')">${fmtVal(totFr)}</td></tr>`
+                            : `<td class="cell-empty">—</td></tr>`;
+                        bodyHtml += rRow;
+                    });
+                }
+            });
+            bodyEl.innerHTML = bodyHtml;
+
+            // Construir TFOOT
+            let footHtml = `<tr><td>${showFooterValues ? 'Total general' : '&nbsp;'}</td>`;
+            vistas.forEach(v => {
+                vistaCols[v].forEach(c => {
+                    if (showFooterValues) {
+                        const sub = data.filter(r => r.vista === v && r.proyecto === c.proyecto);
+                        footHtml += `<td>${fmtVal(calcMetric(sub, false))}</td>`;
+                    } else {
+                        footHtml += `<td>&nbsp;</td>`;
+                    }
+                });
+                if (showFooterValues) {
+                    const vSub = data.filter(r => r.vista === v);
+                    footHtml += `<td>${fmtVal(calcMetric(vSub, false))}</td>`;
+                } else {
+                    footHtml += `<td>&nbsp;</td>`;
+                }
+            });
+            footHtml += `<td>${showFooterValues ? fmtVal(calcMetric(data, true)) : '&nbsp;'}</td></tr>`;
+            footEl.innerHTML = footHtml;
+        }
+
+        // =====================================================================
+        // MODAL DRILL-DOWN AL HACER CLIC EN CELDA
+        // =====================================================================
+        function openDrilldown(fase, rango, vista, proyecto) {
+            const data = getFilteredSales().filter(r => {
+                if (fase && r.faseReal !== fase) return false;
+                if (rango && r.rango !== rango) return false;
+                if (vista && r.vista !== vista) return false;
+                if (proyecto && r.proyecto !== proyecto) return false;
+                return true;
+            });
+            currentDrillRecords = data;
+            const titleParts = [proyecto || 'Todos los proyectos', vista, fase, rango].filter(Boolean);
+            document.getElementById('drillTitle').textContent = titleParts.join(' • ');
+
+            const avgPx = data.length ? data.reduce((s, r) => s + r.pxm2Soles, 0) / data.length : 0;
+            document.getElementById('drillSubtitle').textContent =
+                `${data.length} unidades • Promedio exacto: S/ ${avgPx.toLocaleString('es-PE', { maximumFractionDigits: 2 })} / m²`;
+
+            const tbody = document.getElementById('drillBody');
+            tbody.innerHTML = data.map(r => `
+                <tr>
+                    <td style="font-weight:600;">${r.proyecto}</td>
+                    <td>${r.inmobiliaria}</td>
+                    <td>${r.fechaVenta}</td>
+                    <td>${r.faseReal}</td>
+                    <td>${r.rango}</td>
+                    <td style="text-align:right;">${r.areaTotal.toFixed(2)} m²</td>
+                    <td style="text-align:center;">${r.piso}</td>
+                    <td style="text-align:center;">${r.dormitorios}</td>
+                    <td>${r.vista}</td>
+                    <td>${r.tipoInmueble}</td>
+                    <td style="text-align:right;">S/ ${Math.round(r.precioCierre).toLocaleString('es-PE')}</td>
+                    <td style="text-align:right; font-weight:700;">S/ ${Math.round(r.pxm2Soles).toLocaleString('es-PE')}</td>
+                    <td style="text-align:right;">${isFinite(r.velxfase) ? r.velxfase.toFixed(2) : '—'}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('drilldownModal').classList.remove('hidden');
+        }
+
+        function closeDrilldown() {
+            document.getElementById('drilldownModal').classList.add('hidden');
+        }
+
+        function exportDrilldownCsv() {
+            if (!currentDrillRecords.length) return;
+            const headers = ['Proyecto', 'Inmobiliaria', 'Fecha', 'Fase Real', 'Rango', 'Area Total', 'Piso', 'Dormitorios', 'Vista', 'Tipo', 'Precio Cierre', 'PxM2 S/', 'Velxfase'];
+            const rows = currentDrillRecords.map(r => [
+                r.proyecto, r.inmobiliaria, r.fechaVenta, r.faseReal, r.rango,
+                r.areaTotal.toFixed(2), r.piso, r.dormitorios, r.vista, r.tipoInmueble,
+                Math.round(r.precioCierre), Math.round(r.pxm2Soles), isFinite(r.velxfase) ? r.velxfase.toFixed(2) : ''
+            ]);
+            downloadCsv('detalle_unidades.csv', [headers, ...rows]);
+        }
+
+        function exportCurrentTabCsv() {
+            const tableId = activeTab === 'kpis' ? 'kpisTable' : 'pivotTable';
+            const table = document.getElementById(tableId);
+            if (!table) return;
+            const rows = Array.from(table.querySelectorAll('tr')).map(tr =>
+                Array.from(tr.querySelectorAll('th, td')).map(cell => cell.innerText.replace(/\s+/g, ' ').trim())
+            );
+            downloadCsv(activeTab === 'kpis' ? 'kpis_proyectos.csv' : 'tabla_dinamica.csv', rows);
+        }
+
+        function downloadCsv(filename, rows) {
+            const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+        }
+
+        // =====================================================================
+        // RENDER DE CUADRO DE KPIs (CON 4 FILAS DE COLORES FUERTES)
+        // =====================================================================
+        function renderKpisTable() {
+            const headEl = document.getElementById('kpisHead');
+            const bodyEl = document.getElementById('kpisBody');
+            const countPill = document.getElementById('kpisProjectsCount');
+
+            const list = [...kpisList].sort((a, b) => a.proyecto.localeCompare(b.proyecto, 'es'));
+            if (countPill) countPill.textContent = `${list.length} proyecto${list.length === 1 ? '' : 's'}`;
+
+            if (list.length === 0) {
+                headEl.innerHTML = `<tr><th class="th-corner">Indicador / Proyecto</th></tr>`;
+                bodyEl.innerHTML = `<tr><td style="padding:28px; text-align:center; color:#64748B;">Sin datos de KPIs cargados. Presiona <strong>2. Cargar KPIs</strong> para importar tu archivo Excel.</td></tr>`;
+                return;
+            }
+
+            const useColors = document.getElementById('cfgHeatmapColors')?.checked !== false;
+
+            let h1 = `<tr><th class="th-corner" rowspan="2">Indicador / Proyecto</th>`;
+            let h2 = `<tr>`;
+            list.forEach(k => {
+                h1 += `<th class="th-proj">${k.proyecto}</th>`;
+                h2 += `<th class="th-inmob">${k.inmobiliaria || '—'}</th>`;
+            });
+            h1 += `</tr>`;
+            h2 += `</tr>`;
+            headEl.innerHTML = h1 + h2;
+
+            const KPI_ROWS = [
+                { label: 'Fase de Proyecto', key: 'faseActual', fmt: v => v || '—', align: 'center' },
+                { label: 'Fecha de Inicio de Venta', key: 'fechaInicio', fmt: v => v || '—', align: 'center' },
+                { label: 'Fecha de Entrega', key: 'fechaEntrega', fmt: v => v || '—', align: 'center' },
+                { label: 'Banco Financiador', key: 'banco', fmt: v => v || '—', align: 'center' },
+                {
+                    label: 'Cant_Unid_total', key: 'cantUnidTotal',
+                    fmt: v => isFinite(v) && v > 0 ? Math.round(v).toLocaleString('es-PE') : '—',
+                    align: 'right',
+                    rowStyle: 'background-color:#FFA552 !important; color:#2B1200 !important; font-weight:700;'
+                },
+                {
+                    label: 'Vendidos', key: 'vendidos',
+                    fmt: v => isFinite(v) ? Math.round(v).toLocaleString('es-PE') : '—',
+                    align: 'right',
+                    rowStyle: 'background-color:#FFEB84 !important; color:#3B2F00 !important; font-weight:700;'
+                },
+                {
+                    label: 'Avance de venta', key: 'avanceVenta',
+                    fmt: v => isFinite(v) ? (v <= 1.5 ? (v * 100).toFixed(1) + '%' : v.toFixed(1) + '%') : '—',
+                    align: 'right'
+                },
+                {
+                    label: 'Velocidad de Venta', key: 'velocidadVenta',
+                    fmt: v => isFinite(v) ? v.toFixed(2) : '—',
+                    align: 'right',
+                    rowStyle: 'background-color:#B1D580 !important; color:#1A2E05 !important; font-weight:700;'
+                },
+                {
+                    label: 'Absorción', key: 'absorcionFix',
+                    fmt: v => isFinite(v) ? (v <= 1.5 ? (v * 100).toFixed(1) + '%' : v.toFixed(1) + '%') : '—',
+                    align: 'right'
+                },
+                {
+                    label: 'Prom. Precio Lista', key: 'promPrecioLista',
+                    fmt: v => isFinite(v) && v > 0 ? 'S/ ' + Math.round(v).toLocaleString('es-PE') : '—',
+                    align: 'right'
+                },
+                {
+                    label: 'PxM2 S/', key: 'pxm2Soles',
+                    fmt: v => isFinite(v) && v > 0 ? 'S/ ' + Math.round(v).toLocaleString('es-PE') : '—',
+                    align: 'right',
+                    rowStyle: 'background-color:#63BE7B !important; color:#0B2E13 !important; font-weight:700;'
+                },
+                {
+                    label: 'PxM2 $', key: 'pxm2Dolares',
+                    fmt: v => isFinite(v) && v > 0 ? '$ ' + Math.round(v).toLocaleString('es-PE') : '—',
+                    align: 'right'
+                },
+                { label: 'Pisos', key: 'pisos', fmt: v => isFinite(v) && v > 0 ? Math.round(v) : '—', align: 'center' },
+                { label: 'Dormitorios (Min - Max)', key: 'dormRange', fmt: (_, k) => (isFinite(k.dormMin) || isFinite(k.dormMax)) ? `${k.dormMin || '?'} - ${k.dormMax || '?'}` : '—', align: 'center' },
+                { label: 'Baños (Min - Max)', key: 'banosRange', fmt: (_, k) => (isFinite(k.banosMin) || isFinite(k.banosMax)) ? `${k.banosMin || '?'} - ${k.banosMax || '?'}` : '—', align: 'center' },
+                { label: 'Ascensores', key: 'ascensores', fmt: v => isFinite(v) && v > 0 ? Math.round(v) : '—', align: 'center' },
+                { label: 'Dptos 0 a 45 m²', key: 'rango0_45', fmt: v => isFinite(v) ? Math.round(v) : '—', align: 'right' },
+                { label: 'Dptos 46 a 59 m²', key: 'rango46_59', fmt: v => isFinite(v) ? Math.round(v) : '—', align: 'right' },
+                { label: 'Dptos 60 a 79 m²', key: 'rango60_79', fmt: v => isFinite(v) ? Math.round(v) : '—', align: 'right' },
+                { label: 'Dptos 80 a 95 m²', key: 'rango80_95', fmt: v => isFinite(v) ? Math.round(v) : '—', align: 'right' },
+                { label: 'Dptos 96 a más m²', key: 'rango96Mas', fmt: v => isFinite(v) ? Math.round(v) : '—', align: 'right' }
+            ];
+
+            bodyEl.innerHTML = KPI_ROWS.map(row => {
+                const st = (useColors && row.rowStyle) ? row.rowStyle : '';
+                let tr = `<tr><td style="font-weight:600; ${st}">${row.label}</td>`;
+                list.forEach(k => {
+                    const txt = row.fmt(k[row.key], k);
+                    tr += `<td style="text-align:${row.align}; ${st}">${txt}</td>`;
+                });
+                tr += `</tr>`;
+                return tr;
+            }).join('');
+        }
+
+        // =====================================================================
+        // IMPORTACIÓN DE EXCEL: 1. CARGAR PRECIOS Y 2. CARGAR KPIs
+        // =====================================================================
+        function handleUploadPrecios(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const wb = XLSX.read(ev.target.result, { type: 'array', cellDates: true });
+                    let bestRows = [];
+                    wb.SheetNames.forEach(name => {
+                        const json = XLSX.utils.sheet_to_json(wb.Sheets[name], { defval: '' });
+                        if (json.length > bestRows.length) bestRows = json;
+                    });
+
+                    const mapped = bestRows.map(row => {
+                        const getExactCol = (...exactNames) => {
+                            for (const key of Object.keys(row)) {
+                                const nk = normKey(key);
+                                if (exactNames.includes(nk)) return row[key];
+                            }
+                            return '';
+                        };
+                        const getCol = (...aliases) => {
+                            for (const key of Object.keys(row)) {
+                                const nk = normKey(key);
+                                if (aliases.some(a => nk === a || nk.includes(a))) return row[key];
+                            }
+                            return '';
+                        };
+                        return {
+                            proyecto: getCol('nombre de proyecto', 'proyecto'),
+                            inmobiliaria: getCol('inmobiliaria', 'empresa'),
+                            cantUnidTotal: getCol('cant_unid_total', 'cant unid', 'unidades total'),
+                            diaVenta: getCol('dia', 'day', 'dia venta', 'dia de venta'),
+                            mesVenta: getCol('mes', 'month', 'mes venta', 'mes de venta'),
+                            anioVenta: getCol('ano', 'anio', 'year', 'ano venta', 'anio de venta'),
+                            fechaVenta: getExactCol('fecha de venta', 'fecha venta', 'fecha'),
+                            fechaInicioVenta: getCol('fecha de inicio de venta', 'inicio de venta', 'inicio venta'),
+                            fechaEntrega: getCol('fecha de entrega', 'entrega'),
+                            faseProyecto: getCol('fase de proyecto', 'fase proyecto'),
+                            faseReal: getCol('fase real'),
+                            rango: getCol('rango dptos', 'rango'),
+                            areaTotal: getCol('area equivalente', 'area total', 'area'),
+                            piso: getCol('piso', 'nivel'),
+                            dormitorios: getCol('dormitorios', 'dorm'),
+                            vista: getCol('vista'),
+                            tipoInmueble: getCol('tipo inmueble', 'tipo'),
+                            precioCierre: getCol('precio cierre', 'precio lista', 'precio'),
+                            pxm2Soles: getCol('pxm2 s/', 'pxm2 s', 'precio m2', 'pxm2'),
+                            velxfase: getCol('velxfase'),
+                            velxfaseRango: getCol('velxfaserango')
+                        };
+                    }).filter(r => normalizeText(r.proyecto) !== '');
+
+                    if (mapped.length === 0) {
+                        showToast('No se encontraron registros válidos en el Excel de Precios.');
+                        return;
+                    }
+
+                    rawSales = mapped;
+                    reprocessAll();
+                    switchTab('pivot');
+                    showToast(`Precios cargados: ${processedSales.length.toLocaleString('es-PE')} unidades procesadas.`);
+                } catch (err) {
+                    console.error('Error al cargar Precios:', err);
+                    showToast('Error al procesar el archivo de Precios.');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            e.target.value = '';
+        }
+
+        function handleUploadKpis(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const wb = XLSX.read(ev.target.result, { type: 'array', cellDates: false });
+                    let bestMatrix = [];
+                    wb.SheetNames.forEach(name => {
+                        const m = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '' });
+                        if (m.length > bestMatrix.length) bestMatrix = m;
+                    });
+
+                    const parsed = parseKpisMatrix(bestMatrix);
+                    if (parsed.length === 0) {
+                        showToast('No se encontraron proyectos en el archivo de KPIs.');
+                        return;
+                    }
+                    kpisList = parsed;
+                    reprocessAll();
+                    switchTab('kpis');
+                    showToast(`KPIs cargados: ${kpisList.length} proyectos actualizados.`);
+                } catch (err) {
+                    showToast('Error al procesar el archivo de KPIs.');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            e.target.value = '';
+        }
+
+        function parseKpisMatrix(matrix) {
+            // Filtrar filas completamente vacías
+            const rows = matrix.filter(r => r.some(c => normalizeText(c) !== ''));
+            if (rows.length < 2) return [];
+
+            // Detectar si el formato es matricial horizontal (proyectos como columnas en fila superior)
+            // Buscamos la fila de nombres de proyectos (tiene múltiples nombres no numéricos)
+            let projRowIdx = -1;
+            let firstProjCol = -1;
+
+            for (let r = 0; r < Math.min(6, rows.length); r++) {
+                const nonEmptyCols = [];
+                for (let c = 0; c < rows[r].length; c++) {
+                    const txt = normalizeText(rows[r][c]);
+                    if (txt && isNaN(parseNum(txt))) nonEmptyCols.push(c);
+                }
+                if (nonEmptyCols.length >= 2) {
+                    projRowIdx = r;
+                    // Si la primera columna dice "Nombre de Proyecto / ...", los proyectos empiezan en la siguiente
+                    const c0 = normKey(rows[r][nonEmptyCols[0]]);
+                    if (c0.includes('nombre de proyecto') || c0.includes('indicador')) {
+                        firstProjCol = nonEmptyCols[1];
+                    } else {
+                        firstProjCol = nonEmptyCols[0];
+                    }
+                    break;
+                }
+            }
+
+            if (projRowIdx !== -1 && firstProjCol !== -1) {
+                const projects = [];
+                for (let c = firstProjCol; c < rows[projRowIdx].length; c++) {
+                    const pName = normalizeText(rows[projRowIdx][c]);
+                    if (!pName) continue;
+
+                    const obj = {
+                        proyecto: pName,
+                        inmobiliaria: '',
+                        faseActual: '',
+                        fechaInicio: '',
+                        fechaEntrega: '',
+                        banco: '',
+                        cantUnidTotal: NaN,
+                        vendidos: NaN,
+                        avanceVenta: NaN,
+                        velocidadVenta: NaN,
+                        absorcionFix: NaN,
+                        promPrecioLista: NaN,
+                        pxm2Soles: NaN,
+                        pxm2Dolares: NaN,
+                        pisos: NaN,
+                        dormMin: NaN,
+                        dormMax: NaN,
+                        banosMin: NaN,
+                        banosMax: NaN,
+                        ascensores: NaN,
+                        rango0_45: NaN,
+                        rango46_59: NaN,
+                        rango60_79: NaN,
+                        rango80_95: NaN,
+                        rango96Mas: NaN
+                    };
+
+                    // Si la celda del proyecto venía concatenada con " / "
+                    if (pName.includes(' / ')) {
+                        const parts = pName.split(' / ').map(s => s.trim());
+                        obj.proyecto = parts[0] || pName;
+                        obj.inmobiliaria = parts[1] || '';
+                        obj.faseActual = parts[2] || '';
+                        obj.fechaInicio = parts[3] || '';
+                        obj.fechaEntrega = parts[4] || '';
+                        obj.banco = parts[5] || '';
+                    } else {
+                        // Leer las filas de cabecera inmediatamente debajo de projRowIdx (si son texto sin etiqueta numérica)
+                        const metaOrder = ['inmobiliaria', 'faseActual', 'fechaInicio', 'fechaEntrega', 'banco'];
+                        let metaCursor = 0;
+                        for (let r = projRowIdx + 1; r < rows.length && metaCursor < metaOrder.length; r++) {
+                            const labelLeft = normKey(rows[r].slice(0, firstProjCol).join(' '));
+                            const cellVal = normalizeText(rows[r][c]);
+                            if (!labelLeft && cellVal && isNaN(parseNum(cellVal))) {
+                                obj[metaOrder[metaCursor]] = cellVal;
+                                metaCursor++;
+                            } else if (labelLeft) {
+                                break;
+                            }
+                        }
+                    }
+
+                    // Escanear todas las filas de indicadores por etiqueta
+                    for (let r = projRowIdx + 1; r < rows.length; r++) {
+                        const label = normKey(rows[r].slice(0, firstProjCol).join(' '));
+                        const rawVal = rows[r][c];
+                        const numVal = parseNum(rawVal);
+
+                        if (label.includes('inmobiliaria')) obj.inmobiliaria = normalizeText(rawVal);
+                        else if (label.includes('fase')) obj.faseActual = normalizeText(rawVal);
+                        else if (label.includes('inicio')) obj.fechaInicio = normalizeText(rawVal);
+                        else if (label.includes('entrega')) obj.fechaEntrega = normalizeText(rawVal);
+                        else if (label.includes('banco')) obj.banco = normalizeText(rawVal);
+                        else if (label.includes('cant_unid') || label.includes('cant unid') || label.includes('total unid')) obj.cantUnidTotal = numVal;
+                        else if (label.includes('vendido')) obj.vendidos = numVal;
+                        else if (label.includes('avance')) obj.avanceVenta = numVal;
+                        else if (label.includes('velocidad')) obj.velocidadVenta = numVal;
+                        else if (label.includes('absorc')) obj.absorcionFix = numVal;
+                        else if (label.includes('precio lista')) obj.promPrecioLista = numVal;
+                        else if (label.includes('pxm2 s') || label.includes('soles')) obj.pxm2Soles = numVal;
+                        else if (label.includes('pxm2 $') || label.includes('dolar')) obj.pxm2Dolares = numVal;
+                        else if (label.includes('piso')) obj.pisos = numVal;
+                        else if (label.includes('dorm') && label.includes('min')) obj.dormMin = numVal;
+                        else if (label.includes('dorm') && label.includes('max')) obj.dormMax = numVal;
+                        else if (label.includes('bano') && label.includes('min')) obj.banosMin = numVal;
+                        else if (label.includes('bano') && label.includes('max')) obj.banosMax = numVal;
+                        else if (label.includes('ascensor')) obj.ascensores = numVal;
+                        else if (label.includes('0 a 45')) obj.rango0_45 = numVal;
+                        else if (label.includes('46 a 59') || label.includes('46 a 55')) obj.rango46_59 = numVal;
+                        else if (label.includes('60 a 79') || label.includes('56 a 69')) obj.rango60_79 = numVal;
+                        else if (label.includes('80 a 95') || label.includes('70 a 85')) obj.rango80_95 = numVal;
+                        else if (label.includes('96') || label.includes('86')) obj.rango96Mas = numVal;
+                    }
+
+                    projects.push(obj);
+                }
+                if (projects.length > 0) return projects;
+            }
+
+            return [];
+        }
+
+        // =====================================================================
+        // NUEVO ESTUDIO, MUESTRA PRECARGADA Y ARCHIVOS .EMP
+        // =====================================================================
+        function newStudy() {
+            rawSales = [];
+            processedSales = [];
+            kpisList = [];
+            pivotFilters = {};
+            updateHeaderStats();
+            updateActiveFilterSummary();
+            renderPivotTable();
+            renderKpisTable();
+            showToast('Nuevo estudio en blanco listo.');
+        }
+
+        function loadSampleDataset(silent = false) {
+            kpisList = JSON.parse(JSON.stringify(SEED_KPIS));
+            const generated = [];
+
+            SEED_PROJECT_SPECS.forEach(spec => {
+                const totalMonths = Math.max(1, (spec.endYear - spec.startYear) * 12 + (spec.endMonth - spec.startMonth) + 1);
+                for (let i = 0; i < spec.soldCount; i++) {
+                    const isExt = i < spec.extCount;
+                    const vista = isExt ? 'EXTERIOR' : 'INTERIOR';
+                    const ratio = i / Math.max(1, spec.soldCount);
+                    const faseReal = ratio < 0.30 ? '1. Preventa' : (ratio < 0.78 ? '2. En Construcción' : '3. Entrega Inmediata');
+
+                    const monthOffset = Math.floor(ratio * totalMonths);
+                    const absM = (spec.startYear * 12 + (spec.startMonth - 1)) + monthOffset;
+                    const y = Math.floor(absM / 12);
+                    const m = (absM % 12) + 1;
+
+                    let acc = 0;
+                    let chosen = spec.mix[0];
+                    const pick = (i * 0.6180339887) % 1;
+                    for (const item of spec.mix) {
+                        acc += item.w;
+                        if (pick <= acc) {
+                            chosen = item;
+                            break;
+                        }
+                    }
+
+                    const basePx = isExt ? spec.extBasePx : spec.intBasePx;
+                    const phaseAdj = faseReal === '1. Preventa' ? -180 : (faseReal === '3. Entrega Inmediata' ? 210 : 0);
+                    const jitter = ((i % 7) - 3) * 28;
+                    const pxm2 = Math.round(basePx + chosen.pxAdj + phaseAdj + jitter);
+
+                    generated.push({
+                        proyecto: spec.proyecto,
+                        inmobiliaria: spec.inmobiliaria,
+                        cantUnidTotal: spec.cantUnidTotal,
+                        fechaVenta: `${MESES_ES[m - 1]} de ${y}`,
+                        faseReal,
+                        rango: chosen.rango,
+                        areaTotal: chosen.area,
+                        piso: (i % 15) + 2,
+                        dormitorios: chosen.dorms,
+                        vista,
+                        tipoInmueble: 'Departamento',
+                        precioCierre: Math.round(pxm2 * chosen.area),
+                        pxm2Soles: pxm2
+                    });
+                }
+            });
+
+            rawSales = generated;
+            reprocessAll();
+            if (!silent) showToast('Muestra precargada de 7 proyectos lista.');
+        }
+
+        function saveStudyEmp() {
+            const payload = {
+                app: 'ESTUDIO DE MERCADO',
+                version: APP_VERSION,
+                savedAt: new Date().toISOString(),
+                rawSales,
+                kpisList
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `Estudio_Mercado_${new Date().toISOString().slice(0, 10)}.emp`;
+            a.click();
+            showToast('Estudio guardado en formato .emp');
+        }
+
+        function handleOpenEmp(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    rawSales = Array.isArray(data.rawSales) ? data.rawSales : [];
+                    kpisList = Array.isArray(data.kpisList) ? data.kpisList : [];
+                    reprocessAll();
+                    showToast(`Archivo cargado: ${file.name}`);
+                } catch (err) {
+                    showToast('El archivo .emp no es válido.');
+                }
+            };
+            reader.readAsText(file, 'UTF-8');
+            e.target.value = '';
+        }
+
+        // =====================================================================
+        // EVENTOS GLOBALES E INICIALIZACIÓN EN BLANCO
+        // =====================================================================
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.menu-item')) closeMenus();
+            if (!e.target.closest('#multiPopover') && !e.target.closest('[data-pop-btn]')) {
+                closePopover();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                if (e.key.toLowerCase() === 's') {
+                    e.preventDefault();
+                    saveStudyEmp();
+                } else if (e.key.toLowerCase() === 'o') {
+                    e.preventDefault();
+                    document.getElementById('fileOpenEmp').click();
+                } else if (e.key.toLowerCase() === 'n') {
+                    e.preventDefault();
+                    newStudy();
+                } else if (e.key === '+' || e.key === '=') {
+                    e.preventDefault();
+                    changeZoom(10);
+                } else if (e.key === '-') {
+                    e.preventDefault();
+                    changeZoom(-10);
+                } else if (e.key === '0') {
+                    e.preventDefault();
+                    resetZoom();
+                }
+            } else if (e.key === 'Escape') {
+                closeMenus();
+                closePopover();
+                closeDrilldown();
+                closeOnlineUpdateModal();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const pending = sessionStorage.getItem('em_pending_restore');
+            if (pending) {
+                sessionStorage.removeItem('em_pending_restore');
+                try {
+                    const restored = JSON.parse(pending);
+                    rawSales = restored.rawSales || [];
+                    kpisList = restored.kpisList || [];
+                    if (restored.pivotFilters) {
+                        Object.entries(restored.pivotFilters).forEach(([k, arr]) => {
+                            pivotFilters[k] = new Set(arr);
+                        });
+                    }
+                    reprocessAll();
+                    showToast('¡Aplicación actualizada a v' + APP_VERSION + '!');
+                    return;
+                } catch (_) {}
+            }
+            // Inicia siempre vacío como un archivo nuevo
+            updateHeaderStats();
+            renderPivotTable();
+            renderKpisTable();
+        });
+    </script>
+</body>
+</html>
